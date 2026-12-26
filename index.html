@@ -47,7 +47,6 @@
     padding: 5px 11px; border-radius: 99px; font-size: 0.78rem; font-weight: 700;
   }
 
-  /* Animated Hero Scanner Card */
   .hero-anim {
     background: linear-gradient(145deg, #0f172a, #162240);
     border: 1px solid var(--border);
@@ -102,6 +101,24 @@
     color: #fff; font-size: 0.95rem; outline: none; transition: 0.2s;
   }
   input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,124,255,0.2); }
+
+  .divider {
+    display: flex; align-items: center; text-align: center;
+    margin: 16px 0; color: var(--muted); font-size: 0.78rem; font-weight: 700;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1; border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  .divider span { padding: 0 10px; }
+
+  .file-drop {
+    border: 1.5px dashed rgba(0, 229, 168, 0.45);
+    background: rgba(0, 229, 168, 0.05);
+    border-radius: 14px; padding: 14px; text-align: center;
+    cursor: pointer; transition: 0.2s;
+  }
+  .file-drop:active { transform: scale(0.99); }
+  .file-name { font-size: 0.82rem; color: var(--accent); margin-top: 6px; font-weight: 600; word-break: break-all; }
 
   .btn {
     width: 100%; padding: 14px; border: none; border-radius: 13px;
@@ -191,9 +208,22 @@
     </div>
 
     <div class="card">
-      <label>Paste YouTube One-Shot / Lecture Link</label>
+      <!-- OPTION 1: YOUTUBE LINK -->
+      <label>Option 1: Paste YouTube Lecture Link</label>
       <input type="text" id="ytUrl" placeholder="https://youtu.be/... or youtube.com/watch?v=...">
-      <button class="btn btn-primary" id="generateBtn" onclick="startGeneration()">Generate White-Page PDF</button>
+      <button class="btn btn-primary" id="generateBtn" onclick="startLinkGeneration()">Generate PDF from YouTube Link</button>
+
+      <div class="divider"><span>OR</span></div>
+
+      <!-- OPTION 2: VIDEO FILE UPLOAD -->
+      <label>Option 2: Upload Saved Lecture Video (.mp4 / .mkv)</label>
+      <div class="file-drop" onclick="document.getElementById('videoFile').click()">
+        <div style="font-size:0.9rem; font-weight:700;">📁 Tap to Select Lecture Video File</div>
+        <div style="font-size:0.75rem; color:var(--muted); margin-top:3px;">Direct offline video se 100% bina error PDF banayein</div>
+        <div class="file-name" id="selectedFileName"></div>
+      </div>
+      <input type="file" id="videoFile" accept="video/*" style="display:none" onchange="onFilePicked()">
+      <button class="btn btn-accent" id="uploadBtn" onclick="startFileGeneration()">Generate PDF from Video File</button>
 
       <div class="progress-wrap" id="progressWrap">
         <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
@@ -272,7 +302,7 @@
   import { getFirestore, doc, setDoc, updateDoc, collection, addDoc, onSnapshot, query, orderBy, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const BACKEND_URL = "https://yt-board-backend.onrender.com";
-  const ADMIN_PASSWORD = "meet@2026"; // Apna password chaho toh badal lena
+  const ADMIN_PASSWORD = "meet@2026";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDvYoM-0pcfzV7faxRFiq_1yvJXCg8uElo",
@@ -286,7 +316,6 @@
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
-  // Device Fingerprint
   function getDeviceFingerprint() {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
@@ -343,7 +372,6 @@
     }
   });
 
-  // Hash Navigation (#home, #payment, #admin-login, #admin, #preview)
   window.goHash = function(name) {
     window.location.hash = name;
   };
@@ -361,7 +389,6 @@
   window.addEventListener('hashchange', renderHashView);
   renderHashView();
 
-  // 5-Tap Admin Trigger
   let tapCount = 0, tapTimer;
   function handleSecretTap() {
     tapCount++;
@@ -375,28 +402,23 @@
   document.getElementById('secretTrigger').addEventListener('click', handleSecretTap);
   document.getElementById('footerTap').addEventListener('click', handleSecretTap);
 
-  // Generate PDF
-  window.startGeneration = async function() {
-    const url = document.getElementById('ytUrl').value.trim();
-    if (!url || (!url.includes('youtube.com') && !url.includes('youtu.be'))) {
-      alert("Please paste a valid YouTube lecture link.");
-      return;
-    }
+  window.onFilePicked = function() {
+    const file = document.getElementById('videoFile').files[0];
+    document.getElementById('selectedFileName').innerText = file ? `Selected: ${file.name}` : "";
+  };
 
-    if (!userData.isPro && (userData.count || 0) >= 2) {
-      goHash('payment');
-      return;
-    }
-
-    const btn = document.getElementById('generateBtn');
+  async function processRequest(fetchPromise, startMsg) {
+    const btn1 = document.getElementById('generateBtn');
+    const btn2 = document.getElementById('uploadBtn');
     const wrap = document.getElementById('progressWrap');
     const fill = document.getElementById('barFill');
     const status = document.getElementById('statusTxt');
 
-    btn.disabled = true;
+    btn1.disabled = true;
+    btn2.disabled = true;
     wrap.style.display = 'block';
     fill.style.width = '20%';
-    status.innerText = "Waking up server & scanning lecture...";
+    status.innerText = startMsg;
 
     let fakeProg = 20;
     const timer = setInterval(() => {
@@ -408,12 +430,7 @@
     }, 3000);
 
     try {
-      const res = await fetch(`${BACKEND_URL}/generate-pdf`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url })
-      });
-
+      const res = await fetchPromise;
       clearInterval(timer);
       if (!res.ok) {
         const err = await res.json();
@@ -439,12 +456,49 @@
       clearInterval(timer);
       alert("Error: " + e.message);
     } finally {
-      btn.disabled = false;
+      btn1.disabled = false;
+      btn2.disabled = false;
       setTimeout(() => { wrap.style.display = 'none'; fill.style.width = '15%'; }, 3000);
     }
+  }
+
+  window.startLinkGeneration = async function() {
+    const url = document.getElementById('ytUrl').value.trim();
+    if (!url || (!url.includes('youtube.com') && !url.includes('youtu.be'))) {
+      alert("Please paste a valid YouTube lecture link.");
+      return;
+    }
+    if (!userData.isPro && (userData.count || 0) >= 2) {
+      goHash('payment');
+      return;
+    }
+    const req = fetch(`${BACKEND_URL}/generate-pdf`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url })
+    });
+    await processRequest(req, "Fetching lecture from YouTube...");
   };
 
-  // Compress & Submit UTR
+  window.startFileGeneration = async function() {
+    const file = document.getElementById('videoFile').files[0];
+    if (!file) {
+      alert("Pehle upar tap karke apni video file select karein.");
+      return;
+    }
+    if (!userData.isPro && (userData.count || 0) >= 2) {
+      goHash('payment');
+      return;
+    }
+    const formData = new FormData();
+    formData.append("file", file);
+    const req = fetch(`${BACKEND_URL}/upload-pdf`, {
+      method: "POST",
+      body: formData
+    });
+    await processRequest(req, "Uploading video & scanning board slides...");
+  };
+
   function compressImage(file) {
     return new Promise((resolve) => {
       if (!file) return resolve("");
@@ -490,7 +544,6 @@
     document.getElementById('pendingBox').style.display = 'block';
   };
 
-  // Admin Panel
   window.verifyAdmin = function() {
     const pass = document.getElementById('adminPassInput').value;
     if (pass === ADMIN_PASSWORD) {
