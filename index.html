@@ -10,7 +10,7 @@
 <style>
   :root {
     --bg: #06080f;
-    --card: rgba(15, 22, 38, 0.82);
+    --card: rgba(15, 22, 38, 0.84);
     --border: rgba(99, 130, 255, 0.25);
     --primary: #4f7cff;
     --accent: #00e5a8;
@@ -29,7 +29,6 @@
   }
   h1, h2, h3, .brand-font { font-family: 'Space Grotesk', sans-serif; }
 
-  /* Animated Background Grid & Orbiting Glows */
   .bg-grid {
     position: fixed; inset: 0; z-index: -2;
     background-image: linear-gradient(rgba(79,124,255,0.06) 1px, transparent 1px),
@@ -73,7 +72,6 @@
     box-shadow: 0 0 15px rgba(0, 229, 168, 0.18);
   }
 
-  /* Top Hero Showcase Card with Dual-Scan & Teacher-Removal Animation */
   .hero-anim {
     background: linear-gradient(145deg, rgba(16, 25, 48, 0.92), rgba(22, 35, 68, 0.88));
     border: 1px solid var(--border);
@@ -130,7 +128,6 @@
   .hero-title { font-size: 1.22rem; line-height: 1.3; margin-bottom: 4px; position: relative; z-index: 1; }
   .hero-sub { font-size: 0.82rem; color: var(--muted); position: relative; z-index: 1; }
 
-  /* Main Action Card */
   .card {
     background: var(--card); backdrop-filter: blur(16px);
     border: 1px solid var(--border); border-radius: 22px; padding: 18px;
@@ -160,7 +157,61 @@
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-6px); }
   }
-  .file-name { font-size: 0.84rem; color: var(--accent); margin-top: 8px; font-weight: 700; word-break: break-all; }
+
+  .selected-box {
+    display: none;
+    position: relative;
+    background: rgba(0, 229, 168, 0.11);
+    border: 1.5px solid var(--accent);
+    border-radius: 16px;
+    padding: 20px 16px 16px;
+    text-align: center;
+  }
+  .close-x-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 77, 109, 0.2);
+    color: #ff4d6d;
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .close-x-btn:active { transform: scale(0.9); background: #ff4d6d; color: #fff; }
+  .selected-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 5px;
+  }
+  .selected-file-label {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: #ffffff;
+    word-break: break-all;
+    margin-bottom: 13px;
+  }
+  .btn-replace-center {
+    display: inline-block;
+    padding: 10px 22px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(15, 23, 42, 0.92);
+    color: #fff;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 0 auto;
+  }
+  .btn-replace-center:active { transform: scale(0.96); }
 
   .btn {
     width: 100%; padding: 14px; border: none; border-radius: 14px;
@@ -192,7 +243,6 @@
   @keyframes shimmerBar { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
   .status-txt { font-size: 0.83rem; color: var(--accent); margin-top: 8px; text-align: center; font-weight: 700; }
 
-  /* Bottom Continuous Moving Feature Marquee + Rotating Orbit Showcase */
   .bottom-showcase { margin-top: 14px; }
   .marquee-wrap {
     overflow: hidden; border-radius: 16px;
@@ -232,7 +282,6 @@
   }
   @keyframes spinReverse { 100% { transform: rotate(-360deg); } }
 
-  /* Pro Plan Cards */
   .plan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
   .plan-card {
     background: rgba(6, 8, 15, 0.85); border: 1.5px solid rgba(148, 163, 184, 0.25);
@@ -279,12 +328,12 @@
   }
   .req-utr { font-size: 1.05rem; font-weight: 800; color: #fff; letter-spacing: 0.5px; }
   .req-thumb {
-    width: 100%; max-height: 140px; object-fit: cover; border-radius: 10px;
-    margin-top: 8px; border: 1px solid rgba(255,255,255,0.15); cursor: pointer;
+    width: 100%; max-height: 180px; object-fit: contain; background: #0b1120; border-radius: 10px;
+    margin-top: 8px; border: 1px solid rgba(255,255,255,0.2); cursor: pointer; display: block;
   }
   .req-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 
-  #view-preview img { width: 100%; border-radius: 14px; border: 1px solid var(--border); }
+  #previewContainer img { width: 100%; border-radius: 14px; border: 1px solid var(--border); display: block; }
 
   footer {
     text-align: center; margin-top: 24px; font-size: 0.78rem; color: var(--muted);
@@ -325,17 +374,25 @@
         </div>
       </div>
       <h1 class="hero-title">Lecture Video ➔ Teacher-Free Coloured PDF</h1>
-      <p class="hero-sub">Left & Right smart stitching removes teacher automatically. Original HD colours & diagrams preserved.</p>
+      <p class="hero-sub">Reverse-scans just before slide change so every handwritten word is captured cleanly without the teacher.</p>
     </div>
 
     <div class="card">
       <label>Select Downloaded Lecture Video (.mp4 / .mkv / .webm)</label>
-      <div class="file-drop" onclick="document.getElementById('videoFile').click()">
+
+      <div class="file-drop" id="dropZone" onclick="document.getElementById('videoFile').click()">
         <div class="upload-icon">🎬</div>
         <div style="font-size:0.95rem; font-weight:800; margin-top:4px;">Tap to Choose Lecture Video from Gallery</div>
-        <div style="font-size:0.76rem; color:var(--muted); margin-top:3px;">100% Instant Local Processing • No Server Wait • HD Coloured Slides</div>
-        <div class="file-name" id="selectedFileName"></div>
+        <div style="font-size:0.76rem; color:var(--muted); margin-top:3px;">100% Instant Local Processing • Final Notes Capture • HD Coloured</div>
       </div>
+
+      <div class="selected-box" id="selectedBox">
+        <button type="button" class="close-x-btn" onclick="resetSelectedVideo()" aria-label="Clear">×</button>
+        <div class="selected-title">✅ Lecture Video Selected!</div>
+        <div class="selected-file-label" id="selectedFileName">video.mp4</div>
+        <button type="button" class="btn-replace-center" onclick="document.getElementById('videoFile').click()">🔄 Replace Video</button>
+      </div>
+
       <input type="file" id="videoFile" accept="video/*" style="display:none" onchange="onFilePicked()">
 
       <button class="btn btn-accent" id="generateBtn" onclick="startStandalonePdfGeneration()">✨ Generate Clean Coloured PDF</button>
@@ -347,17 +404,16 @@
       </div>
     </div>
 
-    <!-- Bottom Continuous Moving Animations -->
     <div class="bottom-showcase">
       <div class="marquee-wrap">
         <div class="marquee-track">
-          <div class="chip">🎨 <b>100% Coloured</b> Diagrams</div>
+          <div class="chip">⏪ <b>End-of-Slide</b> Complete Notes</div>
           <div class="chip">✂️ <b>Left + Right</b> Teacher Stitch</div>
-          <div class="chip">⚡ <b>Zero Duplicate</b> Pages</div>
+          <div class="chip">🎨 <b>100% Coloured</b> Diagrams</div>
           <div class="chip">📱 <b>Works Offline</b> in Browser</div>
-          <div class="chip">🎨 <b>100% Coloured</b> Diagrams</div>
+          <div class="chip">⏪ <b>End-of-Slide</b> Complete Notes</div>
           <div class="chip">✂️ <b>Left + Right</b> Teacher Stitch</div>
-          <div class="chip">⚡ <b>Zero Duplicate</b> Pages</div>
+          <div class="chip">🎨 <b>100% Coloured</b> Diagrams</div>
           <div class="chip">📱 <b>Works Offline</b> in Browser</div>
         </div>
       </div>
@@ -365,9 +421,9 @@
       <div class="orbit-box">
         <div class="radar-spinner"><div class="radar-inner"></div></div>
         <div>
-          <div style="font-size:0.9rem; font-weight:800; color:#fff;">Dual-Half AI Board Stitcher Active</div>
+          <div style="font-size:0.9rem; font-weight:800; color:#fff;">Reverse End-of-Slide Stitcher Active</div>
           <div style="font-size:0.77rem; color:var(--muted); margin-top:2px; line-height:1.4;">
-            Automatically combines teacher-free left & right board views into 1 crystal-clear HD page per slide.
+            Captures the final completed writing just before slide change and merges teacher-free left & right halves.
           </div>
         </div>
       </div>
@@ -411,7 +467,7 @@
       <label>12-Digit UPI UTR / Ref Number *</label>
       <input type="text" id="utrInput" maxlength="12" inputmode="numeric" placeholder="e.g. 412985632109">
 
-      <label style="margin-top:12px;">Payment Screenshot (Optional)</label>
+      <label style="margin-top:12px;">Payment Screenshot (Optional — Auto-deleted after review)</label>
       <input type="file" id="ssInput" accept="image/*" style="color:var(--muted); font-size:0.85rem;">
 
       <button class="btn btn-accent" id="submitPayBtn" onclick="submitPaymentRequest()">Submit for Instant Approval</button>
@@ -448,7 +504,7 @@
   <section id="view-preview" class="view">
     <div class="card">
       <h3 style="margin-bottom:10px;">Payment Screenshot</h3>
-      <img id="previewImg" src="" alt="Screenshot">
+      <div id="previewContainer"></div>
       <button class="btn btn-ghost" onclick="history.back()">← Back to Requests</button>
     </div>
   </section>
@@ -476,7 +532,6 @@
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
-  // Device Fingerprint
   function getDeviceFingerprint() {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
@@ -510,7 +565,6 @@
   const DEVICE_ID = getDeviceFingerprint();
   document.getElementById('payDeviceId').innerText = DEVICE_ID;
 
-  // Quota State: Default 2 free credits (totalLimit = 2, count = 0)
   let userData = { count: 0, totalLimit: 2, isPro: false };
   let adminUnlocked = false;
   let prevCreditsLeft = null;
@@ -533,7 +587,6 @@
       badge.innerText = `${left} PDFs Left`;
     }
 
-    // Auto-unlock if credits increased while waiting on #payment
     if (prevCreditsLeft !== null && (left > prevCreditsLeft || userData.isPro)) {
       if (window.location.hash === "#payment") {
         document.getElementById('pendingBox').style.display = 'none';
@@ -554,7 +607,6 @@
     return (userData.count || 0) < total;
   }
 
-  // Hash Routing
   window.goHash = function(name) {
     window.location.hash = name;
   };
@@ -571,7 +623,6 @@
   window.addEventListener('hashchange', renderHashView);
   renderHashView();
 
-  // 5-Tap Admin Trigger
   let tapCount = 0, tapTimer;
   function handleSecretTap() {
     tapCount++;
@@ -585,7 +636,6 @@
   document.getElementById('secretTrigger').addEventListener('click', handleSecretTap);
   document.getElementById('footerTap').addEventListener('click', handleSecretTap);
 
-  // Plan Selector Logic
   let chosenPlan = { amount: 20, credits: 5, qr: 'qr.png', label: '5 PDFs (₹20)' };
   window.selectPlan = function(amount, credits, qrFile, label) {
     chosenPlan = { amount, credits, qr: qrFile, label };
@@ -598,21 +648,33 @@
 
   window.onFilePicked = function() {
     const file = document.getElementById('videoFile').files[0];
-    document.getElementById('selectedFileName').innerText = file ? `Selected: ${file.name}` : "";
+    if (file) {
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+      document.getElementById('selectedFileName').innerText = `${file.name} (${sizeMB} MB)`;
+      document.getElementById('dropZone').style.display = 'none';
+      document.getElementById('selectedBox').style.display = 'block';
+    }
+  };
+
+  window.resetSelectedVideo = function() {
+    document.getElementById('videoFile').value = "";
+    document.getElementById('selectedBox').style.display = 'none';
+    document.getElementById('dropZone').style.display = 'block';
+    document.getElementById('progressWrap').style.display = 'none';
+    document.getElementById('barFill').style.width = '10%';
+    document.getElementById('generateBtn').disabled = false;
   };
 
   // =========================================================================
-  // 100% BROWSER-BASED LEFT-RIGHT STITCH + COLOURED PDF GENERATOR (NO RENDER!)
+  // REVERSE END-OF-SLIDE SCANNER: READS FINAL COMPLETED NOTES BEFORE SLIDE FLIP
   // =========================================================================
   function getTopHeaderSignature(ctx, w, h) {
-    // Sample top 22% area (Slide heading) where teacher doesn't block
     const sx = Math.floor(w * 0.04);
     const sy = Math.floor(h * 0.03);
     const sw = Math.floor(w * 0.84);
     const sh = Math.floor(h * 0.19);
     const imgData = ctx.getImageData(sx, sy, sw, sh).data;
 
-    // Downsample into 64x16 grayscale grid
     const gw = 64, gh = 16;
     const sig = new Float32Array(gw * gh);
     for (let gy = 0; gy < gh; gy++) {
@@ -634,8 +696,7 @@
     return sum / sigA.length;
   }
 
-  function computeHalfTeacherScore(ctx, startX, width, h) {
-    // Lower score = cleaner board half (less skin tones & clothing edges)
+  function analyzeHalfRegion(ctx, startX, width, h) {
     const sy = Math.floor(h * 0.15);
     const sh = Math.floor(h * 0.80);
     const data = ctx.getImageData(startX, sy, width, sh).data;
@@ -649,14 +710,12 @@
         const idx = (y * width + x) * 4;
         const r = data[idx], g = data[idx + 1], b = data[idx + 2];
 
-        // YCbCr skin tone check
         const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
         const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
         if (cr >= 133 && cr <= 173 && cb >= 77 && cb <= 127) {
           skinCount++;
         }
 
-        // Local high-frequency texture (clothing stripes/hair)
         const idxRight = idx + 8;
         const lum1 = 0.299 * r + 0.587 * g + 0.114 * b;
         const lum2 = 0.299 * data[idxRight] + 0.587 * data[idxRight + 1] + 0.114 * data[idxRight + 2];
@@ -667,23 +726,29 @@
 
     const skinRatio = skinCount / Math.max(1, totalSamples);
     const edgeAvg = edgeSum / Math.max(1, totalSamples);
-    return (skinRatio * 350.0) + edgeAvg;
+    return {
+      teacherScore: (skinRatio * 420.0) + edgeAvg,
+      contentDensity: edgeAvg
+    };
   }
 
-  function stitchBestTeacherFreeSlide(group, w, h) {
-    if (group.length === 1) return group[0].dataUrl;
+  function buildReverseCompletedSlide(group, w, h) {
+    if (group.length === 1) return [group[0].dataUrl];
 
-    // Look at second half of slide duration so all handwritten notes are complete
-    const candidates = group.slice(Math.floor(group.length / 2));
-    let bestLeft = candidates[candidates.length - 1];
-    let bestRight = candidates[candidates.length - 1];
+    // Walk BACKWARDS from just before slide change (last 55% of frames where writing is finished)
+    const endCutoff = Math.max(0, Math.floor(group.length * 0.45));
+    const endSlice = group.slice(endCutoff).reverse(); // Index 0 = just before slide flip!
+
+    let bestLeft = endSlice[0];
+    let bestRight = endSlice[0];
     let minLeftScore = 1e9;
     let minRightScore = 1e9;
 
-    candidates.forEach((item, idx) => {
-      const recencyBonus = (idx / Math.max(1, candidates.length)) * 2.5;
-      const lScore = item.leftScore - recencyBonus;
-      const rScore = item.rightScore - recencyBonus;
+    endSlice.forEach((item, revIdx) => {
+      // revIdx=0 is closest to slide flip (most complete notes); slight penalty as we go further back
+      const distanceFromEndPenalty = revIdx * 0.65;
+      const lScore = item.leftScore + distanceFromEndPenalty;
+      const rScore = item.rightScore + distanceFromEndPenalty;
 
       if (lScore < minLeftScore) {
         minLeftScore = lScore;
@@ -695,30 +760,38 @@
       }
     });
 
-    if (bestLeft === bestRight) return bestLeft.dataUrl;
-
-    // Stitch bestLeft (0 -> mid) and bestRight (mid -> w) with smooth center feather
-    const outCanvas = document.createElement('canvas');
-    outCanvas.width = w;
-    outCanvas.height = h;
-    const octx = outCanvas.getContext('2d');
-    const mid = Math.floor(w / 2);
-    const blend = 14;
-
-    octx.drawImage(bestLeft.canvas, 0, 0, mid, h, 0, 0, mid, h);
-    octx.drawImage(bestRight.canvas, mid, 0, w - mid, h, mid, 0, w - mid, h);
-
-    // Soft center blend seam
-    for (let offset = -blend; offset <= blend; offset++) {
-      const alpha = (offset + blend) / (2 * blend);
-      octx.globalAlpha = 1 - alpha;
-      octx.drawImage(bestLeft.canvas, mid + offset, 0, 1, h, mid + offset, 0, 1, h);
-      octx.globalAlpha = alpha;
-      octx.drawImage(bestRight.canvas, mid + offset, 0, 1, h, mid + offset, 0, 1, h);
+    // Skip blank intro frames where board has almost no text/diagram and teacher just stands talking
+    const boardContent = bestLeft.leftContent + bestRight.rightContent;
+    if (boardContent < 5.2 && (minLeftScore + minRightScore) > 22) {
+      return [];
     }
-    octx.globalAlpha = 1.0;
 
-    return outCanvas.toDataURL('image/jpeg', 0.90);
+    let primaryImg;
+    if (bestLeft === bestRight) {
+      primaryImg = bestLeft.dataUrl;
+    } else {
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = w;
+      outCanvas.height = h;
+      const octx = outCanvas.getContext('2d');
+      const mid = Math.floor(w / 2);
+      const blend = 14;
+
+      octx.drawImage(bestLeft.canvas, 0, 0, mid, h, 0, 0, mid, h);
+      octx.drawImage(bestRight.canvas, mid, 0, w - mid, h, mid, 0, w - mid, h);
+
+      for (let offset = -blend; offset <= blend; offset++) {
+        const alpha = (offset + blend) / (2 * blend);
+        octx.globalAlpha = 1 - alpha;
+        octx.drawImage(bestLeft.canvas, mid + offset, 0, 1, h, mid + offset, 0, 1, h);
+        octx.globalAlpha = alpha;
+        octx.drawImage(bestRight.canvas, mid + offset, 0, 1, h, mid + offset, 0, 1, h);
+      }
+      octx.globalAlpha = 1.0;
+      primaryImg = outCanvas.toDataURL('image/jpeg', 0.90);
+    }
+
+    return [primaryImg];
   }
 
   window.startStandalonePdfGeneration = async function() {
@@ -761,8 +834,7 @@
       const h = Math.floor(vh * scale);
       const mid = Math.floor(w / 2);
 
-      // Scan ~180 frames across the lecture
-      const step = Math.max(2, Math.floor(duration / 180));
+      const step = Math.max(2, Math.floor(duration / 200));
       const groups = [];
       let currGroup = [];
       let currHdr = null;
@@ -778,14 +850,16 @@
         fCtx.drawImage(video, 0, 0, w, h);
 
         const hdr = getTopHeaderSignature(fCtx, w, h);
-        const leftScore = computeHalfTeacherScore(fCtx, 0, mid, h);
-        const rightScore = computeHalfTeacherScore(fCtx, mid, w - mid, h);
+        const lInfo = analyzeHalfRegion(fCtx, 0, mid, h);
+        const rInfo = analyzeHalfRegion(fCtx, mid, w - mid, h);
         const frameObj = {
           canvas: fCanvas,
           dataUrl: fCanvas.toDataURL('image/jpeg', 0.90),
           hdr,
-          leftScore,
-          rightScore
+          leftScore: lInfo.teacherScore,
+          rightScore: rInfo.teacherScore,
+          leftContent: lInfo.contentDensity,
+          rightContent: rInfo.contentDensity
         };
 
         if (!currHdr) {
@@ -801,7 +875,7 @@
 
         const pct = Math.min(82, Math.round((t / duration) * 75) + 8);
         fill.style.width = pct + '%';
-        status.innerText = `Scanning & Stitching Slides (${Math.round((t / duration) * 100)}%)...`;
+        status.innerText = `Scanning & Reverse-Stitching (${Math.round((t / duration) * 100)}%)...`;
       }
 
       if (currGroup.length >= 2) groups.push(currGroup);
@@ -821,22 +895,24 @@
       let pageCount = 0;
 
       for (const grp of groups) {
-        const repHdr = grp[Math.floor(grp.length / 2)].hdr;
+        const repHdr = grp[grp.length - 1].hdr;
         if (savedHdrs.some(prev => sigDiff(prev, repHdr) < 10.5)) continue;
 
-        const cleanImg = stitchBestTeacherFreeSlide(grp, w, h);
-        if (pageCount > 0) pdf.addPage();
-        pdf.addImage(cleanImg, 'JPEG', 5, 5, 287, 192);
-        pdf.setFontSize(9);
-        pdf.setTextColor(120, 120, 120);
-        pdf.text(`Page ${pageCount + 1} • MeetPDF.ai`, 255, 203);
+        const slideImgs = buildReverseCompletedSlide(grp, w, h);
+        for (const imgData of slideImgs) {
+          if (pageCount > 0) pdf.addPage();
+          pdf.addImage(imgData, 'JPEG', 5, 5, 287, 192);
+          pdf.setFontSize(9);
+          pdf.setTextColor(120, 120, 120);
+          pdf.text(`Page ${pageCount + 1} • MeetPDF.ai`, 255, 203);
+          pageCount++;
+        }
 
         savedHdrs.push(repHdr);
-        pageCount++;
       }
 
       fill.style.width = '100%';
-      status.innerText = `Done! ${pageCount} Clean Pages Downloaded!`;
+      status.innerText = `Done! ${pageCount} Complete Pages Downloaded!`;
       pdf.save("MeetPDF_Coloured_Notes.pdf");
 
       if (!userData.isPro) {
@@ -850,28 +926,32 @@
     }
   };
 
-  // Screenshot Compression for Payment Request
+  // Direct Base64 Reader with Auto-Resize (Guaranteed visible in Admin Panel)
   function compressImage(file) {
     return new Promise((resolve) => {
       if (!file) return resolve("");
       const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
+      reader.onload = (ev) => {
+        const rawDataUrl = ev.target.result;
+        const img = document.createElement('img');
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const scale = Math.min(1, 450 / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL('image/jpeg', 0.55));
+          const scale = Math.min(1, 480 / (img.width || 480));
+          canvas.width = Math.max(10, Math.floor(img.width * scale));
+          canvas.height = Math.max(10, Math.floor(img.height * scale));
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const out = canvas.toDataURL('image/jpeg', 0.6);
+          resolve(out.length > 500 ? out : rawDataUrl);
         };
-        img.src = e.target.result;
+        img.onerror = () => resolve(rawDataUrl);
+        img.src = rawDataUrl;
       };
+      reader.onerror = () => resolve("");
       reader.readAsDataURL(file);
     });
   }
 
-  // Submit Payment Request with Selected Plan
   window.submitPaymentRequest = async function() {
     const utr = document.getElementById('utrInput').value.trim();
     if (!/^\d{12}$/.test(utr)) {
@@ -896,11 +976,11 @@
       createdAt: Date.now()
     });
 
+    document.getElementById('ssInput').value = "";
     btn.style.display = 'none';
     document.getElementById('pendingBox').style.display = 'block';
   };
 
-  // Admin Login & Live Requests
   window.verifyAdmin = function() {
     const pass = document.getElementById('adminPassInput').value;
     if (pass === ADMIN_PASSWORD) {
@@ -930,27 +1010,45 @@
 
         const div = document.createElement('div');
         div.className = 'req-item';
-        div.innerHTML = `
+
+        const headerHtml = `
           <div class="req-top">
             <span>ID: <b>${d.deviceId}</b></span>
             <span style="color:#fbbf24">${d.status.toUpperCase()}</span>
           </div>
           <div class="req-plan-pill">Plan: ${pLabel}</div>
           <div class="req-utr">UTR: ${d.utr}</div>
-          ${d.screenshot ? `<img src="${d.screenshot}" class="req-thumb" onclick="openPreview('${id}')">` : ''}
-          <div class="req-actions">
-            <button class="btn btn-accent" style="margin:0; padding:10px;" onclick="approveReq('${id}', '${d.deviceId}', ${pCredits})">Accept ✓</button>
-            <button class="btn btn-danger" style="margin:0; padding:10px;" onclick="declineReq('${id}')">Decline ✕</button>
-          </div>
         `;
-        window['ss_' + id] = d.screenshot;
+        div.innerHTML = headerHtml;
+
+        if (d.screenshot && d.screenshot.startsWith("data:image")) {
+          const thumb = document.createElement('img');
+          thumb.className = 'req-thumb';
+          thumb.alt = 'Payment Screenshot';
+          thumb.src = d.screenshot;
+          thumb.onclick = () => openPreview(d.screenshot);
+          div.appendChild(thumb);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'req-actions';
+        actions.innerHTML = `
+          <button class="btn btn-accent" style="margin:0; padding:10px;" onclick="approveReq('${id}', '${d.deviceId}', ${pCredits})">Accept ✓</button>
+          <button class="btn btn-danger" style="margin:0; padding:10px;" onclick="declineReq('${id}')">Decline ✕</button>
+        `;
+        div.appendChild(actions);
         list.appendChild(div);
       });
     });
   }
 
-  window.openPreview = function(id) {
-    document.getElementById('previewImg').src = window['ss_' + id];
+  window.openPreview = function(srcData) {
+    const container = document.getElementById('previewContainer');
+    container.innerHTML = "";
+    const bigImg = document.createElement('img');
+    bigImg.src = srcData;
+    bigImg.alt = "Full Screenshot";
+    container.appendChild(bigImg);
     goHash('preview');
   };
 
@@ -967,12 +1065,12 @@
     }
 
     await deleteDoc(doc(db, "requests", reqId));
-    alert("Approved! Limits added to user's account.");
+    alert("Approved! Limits added & screenshot deleted.");
   };
 
   window.declineReq = async function(reqId) {
     await deleteDoc(doc(db, "requests", reqId));
-    alert("Request Declined & Removed.");
+    alert("Request Declined & screenshot deleted.");
   };
 </script>
 </body>
