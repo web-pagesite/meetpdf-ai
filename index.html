@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MeetPDF.ai — YouTube Lecture to White-Page PDF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07090f;
+    --card: rgba(17, 23, 38, 0.85);
+    --border: rgba(99, 130, 255, 0.22);
+    --primary: #4f7cff;
+    --accent: #00e5a8;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --danger: #ff4d6d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+  body {
+    background: radial-gradient(circle at 15% 10%, #111b38 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  h1, h2, .brand-font { font-family: 'Space Grotesk', sans-serif; }
+
+  .bg-grid {
+    position: fixed; inset: 0; z-index: -1;
+    background-image: linear-gradient(rgba(79,124,255,0.06) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(79,124,255,0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .container { max-width: 520px; margin: 0 auto; padding: 18px 16px 60px; }
+
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0 18px;
+  }
+  .logo { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.5px; display: flex; align-items: center; gap: 2px; cursor: pointer; user-select: none; }
+  .logo span { color: var(--accent); }
+  .badge {
+    background: rgba(0, 229, 168, 0.12); color: var(--accent);
+    border: 1px solid rgba(0, 229, 168, 0.35);
+    padding: 5px 11px; border-radius: 99px; font-size: 0.78rem; font-weight: 700;
+  }
+
+  /* Animated Hero Scanner Card */
+  .hero-anim {
+    background: linear-gradient(145deg, #0f172a, #162240);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.45);
+  }
+  .scan-stage {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .mini-board {
+    height: 76px; border-radius: 12px; padding: 10px; position: relative; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  }
+  .dark-board { background: #14281d; border: 1px solid #2a523b; }
+  .white-board { background: #ffffff; border: 1px solid #cbd5e1; }
+  .chalk-line { height: 5px; border-radius: 4px; background: rgba(255,255,255,0.85); }
+  .ink-line { height: 5px; border-radius: 4px; background: #1e293b; }
+  .laser {
+    position: absolute; left: 0; right: 0; height: 2px;
+    background: var(--accent); box-shadow: 0 0 10px var(--accent);
+    animation: scanMove 2.2s infinite ease-in-out;
+  }
+  @keyframes scanMove {
+    0%, 100% { top: 8%; }
+    50% { top: 88%; }
+  }
+  .arrow-pulse {
+    color: var(--accent); font-weight: 800; font-size: 1.2rem;
+    animation: pulseArrow 1.4s infinite;
+  }
+  @keyframes pulseArrow {
+    0%, 100% { transform: translateX(0); opacity: 0.6; }
+    50% { transform: translateX(4px); opacity: 1; }
+  }
+  .hero-title { font-size: 1.25rem; line-height: 1.3; margin-bottom: 4px; }
+  .hero-sub { font-size: 0.83rem; color: var(--muted); }
+
+  .card {
+    background: var(--card); backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: 20px; padding: 18px;
+    margin-bottom: 16px;
+  }
+  label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+  input[type="text"], input[type="password"] {
+    width: 100%; padding: 14px; border-radius: 13px;
+    background: rgba(7, 9, 15, 0.85); border: 1px solid rgba(148, 163, 184, 0.25);
+    color: #fff; font-size: 0.95rem; outline: none; transition: 0.2s;
+  }
+  input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,124,255,0.2); }
+
+  .btn {
+    width: 100%; padding: 14px; border: none; border-radius: 13px;
+    font-size: 0.98rem; font-weight: 700; cursor: pointer; margin-top: 12px;
+    transition: transform 0.15s, opacity 0.2s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), #6c5ce7);
+    color: #fff; box-shadow: 0 8px 22px rgba(79,124,255,0.35);
+  }
+  .btn-accent { background: var(--accent); color: #04130e; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-ghost { background: rgba(255,255,255,0.07); color: var(--text); }
+
+  .progress-wrap { display: none; margin-top: 16px; }
+  .bar-bg { height: 9px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
+  .bar-fill {
+    height: 100%; width: 15%; background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 99px; transition: width 0.5s ease;
+  }
+  .status-txt { font-size: 0.82rem; color: var(--accent); margin-top: 8px; text-align: center; font-weight: 600; }
+
+  .view { display: none; animation: fadeIn 0.25s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .qr-box {
+    background: #fff; padding: 12px; border-radius: 16px;
+    width: 210px; margin: 12px auto; text-align: center;
+  }
+  .qr-box img { width: 100%; height: auto; display: block; border-radius: 8px; }
+  .pill-info {
+    background: rgba(79,124,255,0.14); border: 1px solid rgba(79,124,255,0.3);
+    padding: 10px 12px; border-radius: 12px; font-size: 0.82rem; margin-bottom: 12px; line-height: 1.45;
+  }
+
+  .req-item {
+    background: rgba(7,9,15,0.75); border: 1px solid var(--border);
+    border-radius: 14px; padding: 13px; margin-bottom: 12px;
+  }
+  .req-top { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 6px; }
+  .req-utr { font-size: 1.05rem; font-weight: 800; color: var(--accent); letter-spacing: 0.5px; }
+  .req-thumb {
+    width: 100%; max-height: 140px; object-fit: cover; border-radius: 10px;
+    margin-top: 8px; border: 1px solid rgba(255,255,255,0.15); cursor: pointer;
+  }
+  .req-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+  #view-preview img { width: 100%; border-radius: 14px; border: 1px solid var(--border); }
+
+  footer {
+    text-align: center; margin-top: 28px; font-size: 0.78rem; color: var(--muted);
+    user-select: none; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+
+<div class="container">
+  <header>
+    <div class="logo brand-font" id="secretTrigger">MeetPDF<span>.ai</span></div>
+    <div class="badge" id="quotaBadge">Checking...</div>
+  </header>
+
+  <!-- VIEW 1: HOME (#home) -->
+  <section id="view-home" class="view active">
+    <div class="hero-anim">
+      <div class="scan-stage">
+        <div class="mini-board dark-board">
+          <div class="laser"></div>
+          <div class="chalk-line" style="width:75%"></div>
+          <div class="chalk-line" style="width:55%"></div>
+          <div class="chalk-line" style="width:85%"></div>
+        </div>
+        <div class="arrow-pulse">➔</div>
+        <div class="mini-board white-board">
+          <div class="ink-line" style="width:75%"></div>
+          <div class="ink-line" style="width:55%"></div>
+          <div class="ink-line" style="width:85%"></div>
+        </div>
+      </div>
+      <h1 class="hero-title">YouTube Lecture ➔ Clean White-Page PDF</h1>
+      <p class="hero-sub">Teacher automatically removed. Sirf complete final board slides in crisp white notes format.</p>
+    </div>
+
+    <div class="card">
+      <label>Paste YouTube One-Shot / Lecture Link</label>
+      <input type="text" id="ytUrl" placeholder="https://youtu.be/... or youtube.com/watch?v=...">
+      <button class="btn btn-primary" id="generateBtn" onclick="startGeneration()">Generate White-Page PDF</button>
+
+      <div class="progress-wrap" id="progressWrap">
+        <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+        <div class="status-txt" id="statusTxt">Connecting to MeetPDF Engine...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: PAYMENT (#payment) -->
+  <section id="view-payment" class="view">
+    <div class="card">
+      <h2 style="margin-bottom:6px;">Unlock Unlimited Lectures</h2>
+      <p class="hero-sub" style="margin-bottom:12px;">Aapke 2 free PDF lectures poore ho chuke hain. Unlimited access ke liye ₹29 pay karein.</p>
+
+      <div class="qr-box">
+        <img src="qr.png" alt="Scan UPI QR">
+      </div>
+
+      <div class="pill-info">
+        <b>Device ID:</b> <span id="payDeviceId">...</span><br>
+        Payment ke baad neeche apna <b>12-digit UTR number</b> dalein. Approval hote hi yeh screen apne aap unlock ho jayegi!
+      </div>
+
+      <label>12-Digit UPI UTR / Ref Number *</label>
+      <input type="text" id="utrInput" maxlength="12" inputmode="numeric" placeholder="e.g. 412985632109">
+
+      <label style="margin-top:12px;">Payment Screenshot (Optional)</label>
+      <input type="file" id="ssInput" accept="image/*" style="color:var(--muted); font-size:0.85rem;">
+
+      <button class="btn btn-accent" id="submitPayBtn" onclick="submitPaymentRequest()">Submit for Instant Approval</button>
+      <div id="pendingBox" style="display:none; margin-top:14px; text-align:center; color:var(--accent); font-weight:700; font-size:0.88rem;">
+        ⏳ Request Sent! Admin approval ka wait ho raha hai... (Auto-unlock active)
+      </div>
+      <button class="btn btn-ghost" onclick="goHash('home')">← Back to Home</button>
+    </div>
+  </section>
+
+  <!-- VIEW 3: ADMIN LOGIN (#admin-login) -->
+  <section id="view-admin-login" class="view">
+    <div class="card">
+      <h2 style="margin-bottom:8px;">Admin Access</h2>
+      <p class="hero-sub" style="margin-bottom:12px;">Enter secret password to manage payment requests.</p>
+      <input type="password" id="adminPassInput" placeholder="Enter Admin Password">
+      <button class="btn btn-primary" onclick="verifyAdmin()">Unlock Admin Panel</button>
+      <button class="btn btn-ghost" onclick="goHash('home')">← Cancel</button>
+    </div>
+  </section>
+
+  <!-- VIEW 4: ADMIN PANEL (#admin) -->
+  <section id="view-admin" class="view">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2>Payment Requests</h2>
+        <button class="btn-ghost" style="padding:6px 12px; border-radius:8px; border:none; cursor:pointer;" onclick="goHash('home')">Exit</button>
+      </div>
+      <div id="adminReqList"><p class="hero-sub">Loading requests...</p></div>
+    </div>
+  </section>
+
+  <!-- VIEW 5: SCREENSHOT PREVIEW (#preview) -->
+  <section id="view-preview" class="view">
+    <div class="card">
+      <h3 style="margin-bottom:10px;">Payment Screenshot</h3>
+      <img id="previewImg" src="" alt="Screenshot">
+      <button class="btn btn-ghost" onclick="history.back()">← Back to Requests</button>
+    </div>
+  </section>
+
+  <footer>
+    <span id="footerTap">MeetPDF.ai • Smart Student Notes Engine</span>
+  </footer>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, setDoc, updateDoc, collection, addDoc, onSnapshot, query, orderBy, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const BACKEND_URL = "https://yt-board-backend.onrender.com";
+  const ADMIN_PASSWORD = "meet@2026"; // Apna password chaho toh badal lena
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDvYoM-0pcfzV7faxRFiq_1yvJXCg8uElo",
+    authDomain: "meetpdf-ai.firebaseapp.com",
+    projectId: "meetpdf-ai",
+    storageBucket: "meetpdf-ai.firebasestorage.app",
+    messagingSenderId: "386891057535",
+    appId: "1:386891057535:web:7da0175cc9e20c2795324a"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // Device Fingerprint
+  function getDeviceFingerprint() {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.textBaseline = 'top';
+    ctx.font = '14px Arial';
+    ctx.fillText('MeetPDF_FP_2026', 2, 2);
+    const canvasData = canvas.toDataURL();
+
+    let glInfo = 'no-gl';
+    try {
+      const gl = canvas.getContext('webgl');
+      const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+      glInfo = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL);
+    } catch (e) {}
+
+    const raw = [
+      screen.width, screen.height, window.devicePixelRatio,
+      navigator.hardwareConcurrency || 4,
+      Intl.DateTimeFormat().resolvedOptions().timeZone,
+      glInfo, canvasData.slice(-50)
+    ].join('|');
+
+    let hash = 0;
+    for (let i = 0; i < raw.length; i++) {
+      hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+      hash |= 0;
+    }
+    return 'DEV_' + Math.abs(hash).toString(16).toUpperCase();
+  }
+
+  const DEVICE_ID = getDeviceFingerprint();
+  document.getElementById('payDeviceId').innerText = DEVICE_ID;
+
+  let userData = { count: 0, isPro: false };
+  let adminUnlocked = false;
+
+  const usageRef = doc(db, "usage", DEVICE_ID);
+  onSnapshot(usageRef, async (snap) => {
+    if (!snap.exists()) {
+      await setDoc(usageRef, { deviceId: DEVICE_ID, count: 0, isPro: false });
+      return;
+    }
+    userData = snap.data();
+    const badge = document.getElementById('quotaBadge');
+    if (userData.isPro) {
+      badge.innerText = "PRO UNLIMITED";
+      if (window.location.hash === "#payment") {
+        alert("Payment Approved! Unlimited PDFs unlocked.");
+        goHash("home");
+      }
+    } else {
+      const left = Math.max(0, 2 - (userData.count || 0));
+      badge.innerText = `${left} / 2 Free Left`;
+    }
+  });
+
+  // Hash Navigation (#home, #payment, #admin-login, #admin, #preview)
+  window.goHash = function(name) {
+    window.location.hash = name;
+  };
+
+  function renderHashView() {
+    const h = window.location.hash.replace('#', '') || 'home';
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    if (h === 'admin' && !adminUnlocked) {
+      document.getElementById('view-admin-login').classList.add('active');
+      return;
+    }
+    const target = document.getElementById('view-' + h) || document.getElementById('view-home');
+    target.classList.add('active');
+  }
+  window.addEventListener('hashchange', renderHashView);
+  renderHashView();
+
+  // 5-Tap Admin Trigger
+  let tapCount = 0, tapTimer;
+  function handleSecretTap() {
+    tapCount++;
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
+    if (tapCount >= 5) {
+      tapCount = 0;
+      goHash(adminUnlocked ? 'admin' : 'admin-login');
+    }
+  }
+  document.getElementById('secretTrigger').addEventListener('click', handleSecretTap);
+  document.getElementById('footerTap').addEventListener('click', handleSecretTap);
+
+  // Generate PDF
+  window.startGeneration = async function() {
+    const url = document.getElementById('ytUrl').value.trim();
+    if (!url || (!url.includes('youtube.com') && !url.includes('youtu.be'))) {
+      alert("Please paste a valid YouTube lecture link.");
+      return;
+    }
+
+    if (!userData.isPro && (userData.count || 0) >= 2) {
+      goHash('payment');
+      return;
+    }
+
+    const btn = document.getElementById('generateBtn');
+    const wrap = document.getElementById('progressWrap');
+    const fill = document.getElementById('barFill');
+    const status = document.getElementById('statusTxt');
+
+    btn.disabled = true;
+    wrap.style.display = 'block';
+    fill.style.width = '20%';
+    status.innerText = "Waking up server & scanning lecture...";
+
+    let fakeProg = 20;
+    const timer = setInterval(() => {
+      if (fakeProg < 88) {
+        fakeProg += 3;
+        fill.style.width = fakeProg + '%';
+        if (fakeProg > 50) status.innerText = "Removing teacher & converting to white-page PDF...";
+      }
+    }, 3000);
+
+    try {
+      const res = await fetch(`${BACKEND_URL}/generate-pdf`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url })
+      });
+
+      clearInterval(timer);
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.detail || "Failed to process video.");
+      }
+
+      fill.style.width = '100%';
+      status.innerText = "PDF Ready! Downloading...";
+
+      const blob = await res.blob();
+      const dlUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = dlUrl;
+      a.download = "MeetPDF_White_Notes.pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      if (!userData.isPro) {
+        await updateDoc(usageRef, { count: (userData.count || 0) + 1 });
+      }
+    } catch (e) {
+      clearInterval(timer);
+      alert("Error: " + e.message);
+    } finally {
+      btn.disabled = false;
+      setTimeout(() => { wrap.style.display = 'none'; fill.style.width = '15%'; }, 3000);
+    }
+  };
+
+  // Compress & Submit UTR
+  function compressImage(file) {
+    return new Promise((resolve) => {
+      if (!file) return resolve("");
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 450 / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', 0.55));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  window.submitPaymentRequest = async function() {
+    const utr = document.getElementById('utrInput').value.trim();
+    if (!/^\d{12}$/.test(utr)) {
+      alert("Please enter a valid 12-digit numeric UTR number.");
+      return;
+    }
+    const btn = document.getElementById('submitPayBtn');
+    btn.disabled = true;
+    btn.innerText = "Submitting...";
+
+    const file = document.getElementById('ssInput').files[0];
+    const ssBase64 = await compressImage(file);
+
+    await addDoc(collection(db, "requests"), {
+      deviceId: DEVICE_ID,
+      utr: utr,
+      screenshot: ssBase64,
+      status: "pending",
+      createdAt: Date.now()
+    });
+
+    btn.style.display = 'none';
+    document.getElementById('pendingBox').style.display = 'block';
+  };
+
+  // Admin Panel
+  window.verifyAdmin = function() {
+    const pass = document.getElementById('adminPassInput').value;
+    if (pass === ADMIN_PASSWORD) {
+      adminUnlocked = true;
+      document.getElementById('adminPassInput').value = "";
+      goHash('admin');
+      loadAdminRequests();
+    } else {
+      alert("Wrong Admin Password!");
+    }
+  };
+
+  function loadAdminRequests() {
+    const q = query(collection(db, "requests"), orderBy("createdAt", "desc"));
+    onSnapshot(q, (snap) => {
+      const list = document.getElementById('adminReqList');
+      if (snap.empty) {
+        list.innerHTML = `<p class="hero-sub">Abhi koi payment request nahi hai.</p>`;
+        return;
+      }
+      list.innerHTML = "";
+      snap.forEach((docSnap) => {
+        const d = docSnap.data();
+        const id = docSnap.id;
+        const div = document.createElement('div');
+        div.className = 'req-item';
+        div.innerHTML = `
+          <div class="req-top">
+            <span>ID: <b>${d.deviceId}</b></span>
+            <span style="color:#fbbf24">${d.status.toUpperCase()}</span>
+          </div>
+          <div class="req-utr">UTR: ${d.utr}</div>
+          ${d.screenshot ? `<img src="${d.screenshot}" class="req-thumb" onclick="openPreview('${id}')">` : ''}
+          <div class="req-actions">
+            <button class="btn btn-accent" style="margin:0; padding:10px;" onclick="approveReq('${id}', '${d.deviceId}')">Accept ✓</button>
+            <button class="btn btn-danger" style="margin:0; padding:10px;" onclick="declineReq('${id}')">Decline ✕</button>
+          </div>
+        `;
+        window['ss_' + id] = d.screenshot;
+        list.appendChild(div);
+      });
+    });
+  }
+
+  window.openPreview = function(id) {
+    document.getElementById('previewImg').src = window['ss_' + id];
+    goHash('preview');
+  };
+
+  window.approveReq = async function(reqId, devId) {
+    await updateDoc(doc(db, "usage", devId), { isPro: true });
+    await deleteDoc(doc(db, "requests", reqId));
+    alert("Approved! User unlocked.");
+  };
+
+  window.declineReq = async function(reqId) {
+    await deleteDoc(doc(db, "requests", reqId));
+    alert("Request Declined & Removed.");
+  };
+</script>
+</body>
+</html>
