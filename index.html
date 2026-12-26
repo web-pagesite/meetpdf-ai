@@ -3,125 +3,167 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MeetPDF.ai — YouTube Lecture to White-Page PDF</title>
+<title>MeetPDF.ai — Smart Lecture Video to Clean Coloured PDF</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
   :root {
-    --bg: #07090f;
-    --card: rgba(17, 23, 38, 0.85);
-    --border: rgba(99, 130, 255, 0.22);
+    --bg: #06080f;
+    --card: rgba(15, 22, 38, 0.82);
+    --border: rgba(99, 130, 255, 0.25);
     --primary: #4f7cff;
     --accent: #00e5a8;
+    --gold: #fbbf24;
     --text: #f1f5f9;
     --muted: #94a3b8;
     --danger: #ff4d6d;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
   body {
-    background: radial-gradient(circle at 15% 10%, #111b38 0%, var(--bg) 55%);
+    background: radial-gradient(circle at 20% 5%, #131f42 0%, var(--bg) 60%);
     color: var(--text);
     min-height: 100vh;
     overflow-x: hidden;
+    position: relative;
   }
-  h1, h2, .brand-font { font-family: 'Space Grotesk', sans-serif; }
+  h1, h2, h3, .brand-font { font-family: 'Space Grotesk', sans-serif; }
 
+  /* Animated Background Grid & Orbiting Glows */
   .bg-grid {
-    position: fixed; inset: 0; z-index: -1;
+    position: fixed; inset: 0; z-index: -2;
     background-image: linear-gradient(rgba(79,124,255,0.06) 1px, transparent 1px),
                       linear-gradient(90deg, rgba(79,124,255,0.06) 1px, transparent 1px);
-    background-size: 32px 32px;
+    background-size: 30px 30px;
+  }
+  .orb {
+    position: fixed; border-radius: 50%; filter: blur(55px); z-index: -1; opacity: 0.45;
+    animation: orbitFloat 9s infinite ease-in-out alternate;
+    pointer-events: none;
+  }
+  .orb-1 { width: 210px; height: 210px; background: #4f7cff; top: -40px; left: -50px; }
+  .orb-2 { width: 220px; height: 220px; background: #00e5a8; bottom: 60px; right: -60px; animation-delay: -4s; }
+  @keyframes orbitFloat {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(28px, 35px) scale(1.15); }
   }
 
-  .container { max-width: 520px; margin: 0 auto; padding: 18px 16px 60px; }
+  .container { max-width: 520px; margin: 0 auto; padding: 16px 16px 50px; }
 
   header {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 10px 0 18px;
+    padding: 8px 0 16px;
   }
-  .logo { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.5px; display: flex; align-items: center; gap: 2px; cursor: pointer; user-select: none; }
+  .logo {
+    font-size: 1.45rem; font-weight: 700; letter-spacing: -0.5px;
+    display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none;
+  }
+  .logo-ring {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2.5px solid var(--accent); border-top-color: var(--primary);
+    animation: spinRing 3s linear infinite;
+  }
+  @keyframes spinRing { 100% { transform: rotate(360deg); } }
   .logo span { color: var(--accent); }
+
   .badge {
-    background: rgba(0, 229, 168, 0.12); color: var(--accent);
-    border: 1px solid rgba(0, 229, 168, 0.35);
-    padding: 5px 11px; border-radius: 99px; font-size: 0.78rem; font-weight: 700;
+    background: rgba(0, 229, 168, 0.14); color: var(--accent);
+    border: 1px solid rgba(0, 229, 168, 0.4);
+    padding: 6px 12px; border-radius: 99px; font-size: 0.78rem; font-weight: 800;
+    box-shadow: 0 0 15px rgba(0, 229, 168, 0.18);
   }
 
+  /* Top Hero Showcase Card with Dual-Scan & Teacher-Removal Animation */
   .hero-anim {
-    background: linear-gradient(145deg, #0f172a, #162240);
+    background: linear-gradient(145deg, rgba(16, 25, 48, 0.92), rgba(22, 35, 68, 0.88));
     border: 1px solid var(--border);
-    border-radius: 20px;
+    border-radius: 22px;
     padding: 16px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 12px 35px rgba(0,0,0,0.45);
+    box-shadow: 0 14px 36px rgba(0,0,0,0.5);
   }
+  .hero-anim::after {
+    content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+    background: conic-gradient(from 0deg, transparent 70%, rgba(0,229,168,0.14) 100%);
+    animation: sweepGlow 6s linear infinite; pointer-events: none;
+  }
+  @keyframes sweepGlow { 100% { transform: rotate(360deg); } }
+
   .scan-stage {
     display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
-    margin-bottom: 12px;
+    margin-bottom: 12px; position: relative; z-index: 1;
   }
   .mini-board {
-    height: 76px; border-radius: 12px; padding: 10px; position: relative; overflow: hidden;
+    height: 82px; border-radius: 13px; padding: 10px; position: relative; overflow: hidden;
     display: flex; flex-direction: column; justify-content: center; gap: 6px;
   }
-  .dark-board { background: #14281d; border: 1px solid #2a523b; }
-  .white-board { background: #ffffff; border: 1px solid #cbd5e1; }
-  .chalk-line { height: 5px; border-radius: 4px; background: rgba(255,255,255,0.85); }
-  .ink-line { height: 5px; border-radius: 4px; background: #1e293b; }
+  .raw-board { background: #18233c; border: 1px solid #324a80; }
+  .clean-board { background: #ffffff; border: 1.5px solid var(--accent); }
+  .teacher-blob {
+    position: absolute; right: 8px; bottom: 0; width: 26px; height: 48px;
+    background: rgba(255, 77, 109, 0.75); border-radius: 12px 12px 0 0;
+    animation: teacherMove 2.6s infinite ease-in-out;
+  }
+  @keyframes teacherMove {
+    0%, 100% { transform: translateX(0); opacity: 0.85; }
+    50% { transform: translateX(-34px); opacity: 0.4; }
+  }
+  .line-c1 { height: 5px; border-radius: 4px; background: #60a5fa; width: 70%; }
+  .line-c2 { height: 5px; border-radius: 4px; background: #f43f5e; width: 55%; }
+  .line-c3 { height: 5px; border-radius: 4px; background: #10b981; width: 82%; }
   .laser {
-    position: absolute; left: 0; right: 0; height: 2px;
-    background: var(--accent); box-shadow: 0 0 10px var(--accent);
-    animation: scanMove 2.2s infinite ease-in-out;
+    position: absolute; left: 0; right: 0; height: 2.5px;
+    background: var(--accent); box-shadow: 0 0 12px var(--accent);
+    animation: scanMove 2.1s infinite ease-in-out;
   }
-  @keyframes scanMove {
-    0%, 100% { top: 8%; }
-    50% { top: 88%; }
-  }
+  @keyframes scanMove { 0%, 100% { top: 8%; } 50% { top: 88%; } }
   .arrow-pulse {
-    color: var(--accent); font-weight: 800; font-size: 1.2rem;
-    animation: pulseArrow 1.4s infinite;
+    color: var(--accent); font-weight: 800; font-size: 1.25rem;
+    animation: pulseArrow 1.2s infinite;
   }
   @keyframes pulseArrow {
-    0%, 100% { transform: translateX(0); opacity: 0.6; }
-    50% { transform: translateX(4px); opacity: 1; }
+    0%, 100% { transform: translateX(0); opacity: 0.65; }
+    50% { transform: translateX(5px); opacity: 1; }
   }
-  .hero-title { font-size: 1.25rem; line-height: 1.3; margin-bottom: 4px; }
-  .hero-sub { font-size: 0.83rem; color: var(--muted); }
+  .hero-title { font-size: 1.22rem; line-height: 1.3; margin-bottom: 4px; position: relative; z-index: 1; }
+  .hero-sub { font-size: 0.82rem; color: var(--muted); position: relative; z-index: 1; }
 
+  /* Main Action Card */
   .card {
-    background: var(--card); backdrop-filter: blur(14px);
-    border: 1px solid var(--border); border-radius: 20px; padding: 18px;
+    background: var(--card); backdrop-filter: blur(16px);
+    border: 1px solid var(--border); border-radius: 22px; padding: 18px;
     margin-bottom: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
   }
   label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
   input[type="text"], input[type="password"] {
     width: 100%; padding: 14px; border-radius: 13px;
-    background: rgba(7, 9, 15, 0.85); border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(6, 8, 15, 0.88); border: 1px solid rgba(148, 163, 184, 0.25);
     color: #fff; font-size: 0.95rem; outline: none; transition: 0.2s;
   }
-  input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,124,255,0.2); }
-
-  .divider {
-    display: flex; align-items: center; text-align: center;
-    margin: 16px 0; color: var(--muted); font-size: 0.78rem; font-weight: 700;
-  }
-  .divider::before, .divider::after {
-    content: ''; flex: 1; border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  }
-  .divider span { padding: 0 10px; }
+  input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,124,255,0.22); }
 
   .file-drop {
-    border: 1.5px dashed rgba(0, 229, 168, 0.45);
-    background: rgba(0, 229, 168, 0.05);
-    border-radius: 14px; padding: 14px; text-align: center;
-    cursor: pointer; transition: 0.2s;
+    border: 2px dashed rgba(0, 229, 168, 0.5);
+    background: linear-gradient(145deg, rgba(0, 229, 168, 0.07), rgba(79, 124, 255, 0.06));
+    border-radius: 16px; padding: 20px 14px; text-align: center;
+    cursor: pointer; transition: 0.2s; position: relative; overflow: hidden;
   }
-  .file-drop:active { transform: scale(0.99); }
-  .file-name { font-size: 0.82rem; color: var(--accent); margin-top: 6px; font-weight: 600; word-break: break-all; }
+  .file-drop:active { transform: scale(0.985); }
+  .upload-icon {
+    font-size: 2rem; display: inline-block;
+    animation: bounceIcon 2s infinite ease-in-out;
+  }
+  @keyframes bounceIcon {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .file-name { font-size: 0.84rem; color: var(--accent); margin-top: 8px; font-weight: 700; word-break: break-all; }
 
   .btn {
-    width: 100%; padding: 14px; border: none; border-radius: 13px;
+    width: 100%; padding: 14px; border: none; border-radius: 14px;
     font-size: 0.98rem; font-weight: 700; cursor: pointer; margin-top: 12px;
     transition: transform 0.15s, opacity 0.2s;
   }
@@ -131,25 +173,90 @@
     background: linear-gradient(135deg, var(--primary), #6c5ce7);
     color: #fff; box-shadow: 0 8px 22px rgba(79,124,255,0.35);
   }
-  .btn-accent { background: var(--accent); color: #04130e; }
+  .btn-accent {
+    background: linear-gradient(135deg, #00e5a8, #00b894);
+    color: #03150f; box-shadow: 0 8px 22px rgba(0, 229, 168, 0.28);
+  }
   .btn-danger { background: var(--danger); color: #fff; }
-  .btn-ghost { background: rgba(255,255,255,0.07); color: var(--text); }
+  .btn-ghost { background: rgba(255,255,255,0.08); color: var(--text); }
 
   .progress-wrap { display: none; margin-top: 16px; }
-  .bar-bg { height: 9px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
+  .bar-bg { height: 10px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
   .bar-fill {
-    height: 100%; width: 10%; background: linear-gradient(90deg, var(--primary), var(--accent));
-    border-radius: 99px; transition: width 0.35s ease;
+    height: 100%; width: 10%;
+    background: linear-gradient(90deg, var(--primary), var(--accent), var(--primary));
+    background-size: 200% 100%;
+    animation: shimmerBar 1.5s linear infinite;
+    border-radius: 99px; transition: width 0.3s ease;
   }
-  .status-txt { font-size: 0.82rem; color: var(--accent); margin-top: 8px; text-align: center; font-weight: 600; }
+  @keyframes shimmerBar { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+  .status-txt { font-size: 0.83rem; color: var(--accent); margin-top: 8px; text-align: center; font-weight: 700; }
 
-  .view { display: none; animation: fadeIn 0.25s ease; }
-  .view.active { display: block; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  /* Bottom Continuous Moving Feature Marquee + Rotating Orbit Showcase */
+  .bottom-showcase { margin-top: 14px; }
+  .marquee-wrap {
+    overflow: hidden; border-radius: 16px;
+    background: rgba(15, 22, 38, 0.7); border: 1px solid var(--border);
+    padding: 12px 0; margin-bottom: 14px;
+  }
+  .marquee-track {
+    display: flex; gap: 12px; width: max-content;
+    animation: scrollMarquee 16s linear infinite;
+  }
+  @keyframes scrollMarquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .chip {
+    background: rgba(79, 124, 255, 0.14); border: 1px solid rgba(79, 124, 255, 0.35);
+    padding: 8px 14px; border-radius: 99px; font-size: 0.78rem; font-weight: 700;
+    white-space: nowrap; color: #e2e8f0;
+  }
+  .chip b { color: var(--accent); }
+
+  .orbit-box {
+    background: linear-gradient(145deg, rgba(15, 22, 38, 0.85), rgba(10, 15, 28, 0.9));
+    border: 1px solid var(--border); border-radius: 20px; padding: 16px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .radar-spinner {
+    width: 54px; height: 54px; min-width: 54px; border-radius: 50%;
+    border: 2px dashed var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; animation: spinRing 8s linear infinite;
+  }
+  .radar-inner {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(0, 229, 168, 0.18); border: 2px solid var(--primary);
+    animation: spinReverse 4s linear infinite;
+  }
+  @keyframes spinReverse { 100% { transform: rotate(-360deg); } }
+
+  /* Pro Plan Cards */
+  .plan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .plan-card {
+    background: rgba(6, 8, 15, 0.85); border: 1.5px solid rgba(148, 163, 184, 0.25);
+    border-radius: 14px; padding: 11px 6px; text-align: center; cursor: pointer;
+    transition: 0.2s; position: relative;
+  }
+  .plan-card.active {
+    border-color: var(--accent);
+    background: rgba(0, 229, 168, 0.12);
+    box-shadow: 0 0 18px rgba(0, 229, 168, 0.22);
+    transform: translateY(-2px);
+  }
+  .plan-tag {
+    position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+    background: var(--gold); color: #000; font-size: 0.62rem; font-weight: 800;
+    padding: 2px 7px; border-radius: 99px; white-space: nowrap;
+  }
+  .plan-limit { font-size: 0.82rem; font-weight: 800; color: #fff; margin-bottom: 3px; }
+  .plan-price { font-size: 1.08rem; font-weight: 800; color: var(--accent); }
 
   .qr-box {
     background: #fff; padding: 12px; border-radius: 16px;
-    width: 210px; margin: 12px auto; text-align: center;
+    width: 210px; margin: 10px auto; text-align: center;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
   }
   .qr-box img { width: 100%; height: auto; display: block; border-radius: 8px; }
   .pill-info {
@@ -157,12 +264,20 @@
     padding: 10px 12px; border-radius: 12px; font-size: 0.82rem; margin-bottom: 12px; line-height: 1.45;
   }
 
+  .view { display: none; animation: fadeIn 0.25s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
   .req-item {
-    background: rgba(7,9,15,0.75); border: 1px solid var(--border);
+    background: rgba(7,9,15,0.8); border: 1px solid var(--border);
     border-radius: 14px; padding: 13px; margin-bottom: 12px;
   }
-  .req-top { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 6px; }
-  .req-utr { font-size: 1.05rem; font-weight: 800; color: var(--accent); letter-spacing: 0.5px; }
+  .req-top { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 6px; }
+  .req-plan-pill {
+    display: inline-block; background: rgba(0,229,168,0.15); color: var(--accent);
+    padding: 3px 9px; border-radius: 6px; font-size: 0.76rem; font-weight: 800; margin-bottom: 6px;
+  }
+  .req-utr { font-size: 1.05rem; font-weight: 800; color: #fff; letter-spacing: 0.5px; }
   .req-thumb {
     width: 100%; max-height: 140px; object-fit: cover; border-radius: 10px;
     margin-top: 8px; border: 1px solid rgba(255,255,255,0.15); cursor: pointer;
@@ -172,17 +287,22 @@
   #view-preview img { width: 100%; border-radius: 14px; border: 1px solid var(--border); }
 
   footer {
-    text-align: center; margin-top: 28px; font-size: 0.78rem; color: var(--muted);
+    text-align: center; margin-top: 24px; font-size: 0.78rem; color: var(--muted);
     user-select: none; cursor: pointer;
   }
 </style>
 </head>
 <body>
 <div class="bg-grid"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
 
 <div class="container">
   <header>
-    <div class="logo brand-font" id="secretTrigger">MeetPDF<span>.ai</span></div>
+    <div class="logo brand-font" id="secretTrigger">
+      <div class="logo-ring"></div>
+      MeetPDF<span>.ai</span>
+    </div>
     <div class="badge" id="quotaBadge">Checking...</div>
   </header>
 
@@ -190,42 +310,66 @@
   <section id="view-home" class="view active">
     <div class="hero-anim">
       <div class="scan-stage">
-        <div class="mini-board dark-board">
+        <div class="mini-board raw-board">
           <div class="laser"></div>
-          <div class="chalk-line" style="width:75%"></div>
-          <div class="chalk-line" style="width:55%"></div>
-          <div class="chalk-line" style="width:85%"></div>
+          <div class="teacher-blob"></div>
+          <div class="line-c1"></div>
+          <div class="line-c2"></div>
+          <div class="line-c3"></div>
         </div>
         <div class="arrow-pulse">➔</div>
-        <div class="mini-board white-board">
-          <div class="ink-line" style="width:75%"></div>
-          <div class="ink-line" style="width:55%"></div>
-          <div class="ink-line" style="width:85%"></div>
+        <div class="mini-board clean-board">
+          <div class="line-c1"></div>
+          <div class="line-c2"></div>
+          <div class="line-c3"></div>
         </div>
       </div>
-      <h1 class="hero-title">YouTube Lecture ➔ Clean White-Page PDF</h1>
-      <p class="hero-sub">Teacher automatically removed. Sirf complete final board slides in crisp white notes format.</p>
+      <h1 class="hero-title">Lecture Video ➔ Teacher-Free Coloured PDF</h1>
+      <p class="hero-sub">Left & Right smart stitching removes teacher automatically. Original HD colours & diagrams preserved.</p>
     </div>
 
     <div class="card">
-      <label>Option 1: Paste YouTube Lecture Link</label>
-      <input type="text" id="ytUrl" placeholder="https://youtu.be/... or youtube.com/watch?v=...">
-      <button class="btn btn-primary" id="generateBtn" onclick="startLinkGeneration()">Generate PDF from YouTube Link</button>
-
-      <div class="divider"><span>OR</span></div>
-
-      <label>Option 2: Select Saved Lecture Video (.mp4 / .mkv)</label>
+      <label>Select Downloaded Lecture Video (.mp4 / .mkv / .webm)</label>
       <div class="file-drop" onclick="document.getElementById('videoFile').click()">
-        <div style="font-size:0.9rem; font-weight:700;">📁 Tap to Select Lecture Video File</div>
-        <div style="font-size:0.75rem; color:var(--muted); margin-top:3px;">Fast local scan — bina large file upload ke 15 sec mein PDF</div>
+        <div class="upload-icon">🎬</div>
+        <div style="font-size:0.95rem; font-weight:800; margin-top:4px;">Tap to Choose Lecture Video from Gallery</div>
+        <div style="font-size:0.76rem; color:var(--muted); margin-top:3px;">100% Instant Local Processing • No Server Wait • HD Coloured Slides</div>
         <div class="file-name" id="selectedFileName"></div>
       </div>
       <input type="file" id="videoFile" accept="video/*" style="display:none" onchange="onFilePicked()">
-      <button class="btn btn-accent" id="uploadBtn" onclick="startFileGeneration()">Generate PDF from Video File</button>
+
+      <button class="btn btn-accent" id="generateBtn" onclick="startStandalonePdfGeneration()">✨ Generate Clean Coloured PDF</button>
+      <button class="btn btn-ghost" style="margin-top:8px; font-size:0.85rem;" onclick="goHash('payment')">⚡ Upgrade Limits (Plans from ₹20)</button>
 
       <div class="progress-wrap" id="progressWrap">
         <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
-        <div class="status-txt" id="statusTxt">Starting...</div>
+        <div class="status-txt" id="statusTxt">Initializing Smart Engine...</div>
+      </div>
+    </div>
+
+    <!-- Bottom Continuous Moving Animations -->
+    <div class="bottom-showcase">
+      <div class="marquee-wrap">
+        <div class="marquee-track">
+          <div class="chip">🎨 <b>100% Coloured</b> Diagrams</div>
+          <div class="chip">✂️ <b>Left + Right</b> Teacher Stitch</div>
+          <div class="chip">⚡ <b>Zero Duplicate</b> Pages</div>
+          <div class="chip">📱 <b>Works Offline</b> in Browser</div>
+          <div class="chip">🎨 <b>100% Coloured</b> Diagrams</div>
+          <div class="chip">✂️ <b>Left + Right</b> Teacher Stitch</div>
+          <div class="chip">⚡ <b>Zero Duplicate</b> Pages</div>
+          <div class="chip">📱 <b>Works Offline</b> in Browser</div>
+        </div>
+      </div>
+
+      <div class="orbit-box">
+        <div class="radar-spinner"><div class="radar-inner"></div></div>
+        <div>
+          <div style="font-size:0.9rem; font-weight:800; color:#fff;">Dual-Half AI Board Stitcher Active</div>
+          <div style="font-size:0.77rem; color:var(--muted); margin-top:2px; line-height:1.4;">
+            Automatically combines teacher-free left & right board views into 1 crystal-clear HD page per slide.
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -233,16 +377,35 @@
   <!-- VIEW 2: PAYMENT (#payment) -->
   <section id="view-payment" class="view">
     <div class="card">
-      <h2 style="margin-bottom:6px;">Unlock Unlimited Lectures</h2>
-      <p class="hero-sub" style="margin-bottom:12px;">Aapke 2 free PDF lectures poore ho chuke hain. Unlimited access ke liye ₹29 pay karein.</p>
+      <h2 style="margin-bottom:4px;">Choose Your Pro Plan</h2>
+      <p class="hero-sub" style="margin-bottom:14px;">2 Free PDFs ke baad apni pasand ka plan chunein aur UPI QR scan karein.</p>
+
+      <div class="plan-grid">
+        <div class="plan-card active" id="plan-20" onclick="selectPlan(20, 5, 'qr.png', '5 PDFs (₹20)')">
+          <div class="plan-limit">5 PDFs</div>
+          <div class="plan-price">₹20</div>
+        </div>
+        <div class="plan-card" id="plan-50" onclick="selectPlan(50, 25, 'qr50.png', '25 PDFs (₹50)')">
+          <div class="plan-tag">POPULAR</div>
+          <div class="plan-limit">25 PDFs</div>
+          <div class="plan-price">₹50</div>
+        </div>
+        <div class="plan-card" id="plan-499" onclick="selectPlan(499, 999999, 'qr499.png', 'Unlimited (₹499)')">
+          <div class="plan-tag">LIFETIME</div>
+          <div class="plan-limit">Unlimited</div>
+          <div class="plan-price">₹499</div>
+        </div>
+      </div>
 
       <div class="qr-box">
-        <img src="qr.png" alt="Scan UPI QR">
+        <img id="planQrImg" src="qr.png" alt="Scan UPI QR">
+        <div id="planQrCaption" style="color:#0f172a; font-weight:800; font-size:0.82rem; margin-top:6px;">Pay ₹20 for 5 PDFs</div>
       </div>
 
       <div class="pill-info">
         <b>Device ID:</b> <span id="payDeviceId">...</span><br>
-        Payment ke baad neeche apna <b>12-digit UTR number</b> dalein. Approval hote hi yeh screen apne aap unlock ho jayegi!
+        Selected Plan: <b id="selectedPlanLabel" style="color:var(--accent);">5 PDFs (₹20)</b><br>
+        Payment ke baad neeche <b>12-digit UTR number</b> dalein. Admin approve karte hi limits apne aap add ho jayengi!
       </div>
 
       <label>12-Digit UPI UTR / Ref Number *</label>
@@ -297,9 +460,8 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, doc, setDoc, updateDoc, collection, addDoc, onSnapshot, query, orderBy, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, onSnapshot, query, orderBy, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  const BACKEND_URL = "https://yt-board-backend.onrender.com";
   const ADMIN_PASSWORD = "meet@2026";
 
   const firebaseConfig = {
@@ -314,6 +476,7 @@
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
+  // Device Fingerprint
   function getDeviceFingerprint() {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
@@ -347,33 +510,54 @@
   const DEVICE_ID = getDeviceFingerprint();
   document.getElementById('payDeviceId').innerText = DEVICE_ID;
 
-  let userData = { count: 0, isPro: false };
+  // Quota State: Default 2 free credits (totalLimit = 2, count = 0)
+  let userData = { count: 0, totalLimit: 2, isPro: false };
   let adminUnlocked = false;
+  let prevCreditsLeft = null;
 
   const usageRef = doc(db, "usage", DEVICE_ID);
   onSnapshot(usageRef, async (snap) => {
     if (!snap.exists()) {
-      await setDoc(usageRef, { deviceId: DEVICE_ID, count: 0, isPro: false });
+      await setDoc(usageRef, { deviceId: DEVICE_ID, count: 0, totalLimit: 2, isPro: false });
       return;
     }
     userData = snap.data();
+    const total = userData.totalLimit !== undefined ? userData.totalLimit : 2;
+    const used = userData.count || 0;
+    const left = Math.max(0, total - used);
+
     const badge = document.getElementById('quotaBadge');
-    if (userData.isPro) {
+    if (userData.isPro || total >= 999999) {
       badge.innerText = "PRO UNLIMITED";
+    } else {
+      badge.innerText = `${left} PDFs Left`;
+    }
+
+    // Auto-unlock if credits increased while waiting on #payment
+    if (prevCreditsLeft !== null && (left > prevCreditsLeft || userData.isPro)) {
       if (window.location.hash === "#payment") {
-        alert("Payment Approved! Unlimited PDFs unlocked.");
+        document.getElementById('pendingBox').style.display = 'none';
+        document.getElementById('submitPayBtn').style.display = 'block';
+        document.getElementById('submitPayBtn').disabled = false;
+        document.getElementById('submitPayBtn').innerText = "Submit for Instant Approval";
+        document.getElementById('utrInput').value = "";
+        alert("Payment Approved! Your new PDF limits are unlocked.");
         goHash("home");
       }
-    } else {
-      const left = Math.max(0, 2 - (userData.count || 0));
-      badge.innerText = `${left} / 2 Free Left`;
     }
+    prevCreditsLeft = left;
   });
 
+  function hasAvailableCredits() {
+    if (userData.isPro) return true;
+    const total = userData.totalLimit !== undefined ? userData.totalLimit : 2;
+    return (userData.count || 0) < total;
+  }
+
+  // Hash Routing
   window.goHash = function(name) {
     window.location.hash = name;
   };
-
   function renderHashView() {
     const h = window.location.hash.replace('#', '') || 'home';
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -387,6 +571,7 @@
   window.addEventListener('hashchange', renderHashView);
   renderHashView();
 
+  // 5-Tap Admin Trigger
   let tapCount = 0, tapTimer;
   function handleSecretTap() {
     tapCount++;
@@ -400,100 +585,162 @@
   document.getElementById('secretTrigger').addEventListener('click', handleSecretTap);
   document.getElementById('footerTap').addEventListener('click', handleSecretTap);
 
+  // Plan Selector Logic
+  let chosenPlan = { amount: 20, credits: 5, qr: 'qr.png', label: '5 PDFs (₹20)' };
+  window.selectPlan = function(amount, credits, qrFile, label) {
+    chosenPlan = { amount, credits, qr: qrFile, label };
+    document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('active'));
+    document.getElementById('plan-' + amount).classList.add('active');
+    document.getElementById('planQrImg').src = qrFile;
+    document.getElementById('planQrCaption').innerText = `Pay ₹${amount} for ${credits >= 999999 ? 'Unlimited' : credits} PDFs`;
+    document.getElementById('selectedPlanLabel').innerText = label;
+  };
+
   window.onFilePicked = function() {
     const file = document.getElementById('videoFile').files[0];
     document.getElementById('selectedFileName').innerText = file ? `Selected: ${file.name}` : "";
   };
 
-  function downloadPdfBlob(blob) {
-    const dlUrl = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = dlUrl;
-    a.download = "MeetPDF_Coloured_Notes.pdf";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+  // =========================================================================
+  // 100% BROWSER-BASED LEFT-RIGHT STITCH + COLOURED PDF GENERATOR (NO RENDER!)
+  // =========================================================================
+  function getTopHeaderSignature(ctx, w, h) {
+    // Sample top 22% area (Slide heading) where teacher doesn't block
+    const sx = Math.floor(w * 0.04);
+    const sy = Math.floor(h * 0.03);
+    const sw = Math.floor(w * 0.84);
+    const sh = Math.floor(h * 0.19);
+    const imgData = ctx.getImageData(sx, sy, sw, sh).data;
+
+    // Downsample into 64x16 grayscale grid
+    const gw = 64, gh = 16;
+    const sig = new Float32Array(gw * gh);
+    for (let gy = 0; gy < gh; gy++) {
+      for (let gx = 0; gx < gw; gx++) {
+        const px = Math.floor((gx / gw) * sw);
+        const py = Math.floor((gy / gh) * sh);
+        const idx = (py * sw + px) * 4;
+        sig[gy * gw + gx] = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
+      }
+    }
+    return sig;
   }
 
-  window.startLinkGeneration = async function() {
-    const url = document.getElementById('ytUrl').value.trim();
-    if (!url || (!url.includes('youtube.com') && !url.includes('youtu.be'))) {
-      alert("Please paste a valid YouTube lecture link.");
-      return;
+  function sigDiff(sigA, sigB) {
+    let sum = 0;
+    for (let i = 0; i < sigA.length; i++) {
+      sum += Math.abs(sigA[i] - sigB[i]);
     }
-    if (!userData.isPro && (userData.count || 0) >= 2) {
-      goHash('payment');
-      return;
+    return sum / sigA.length;
+  }
+
+  function computeHalfTeacherScore(ctx, startX, width, h) {
+    // Lower score = cleaner board half (less skin tones & clothing edges)
+    const sy = Math.floor(h * 0.15);
+    const sh = Math.floor(h * 0.80);
+    const data = ctx.getImageData(startX, sy, width, sh).data;
+
+    let skinCount = 0;
+    let edgeSum = 0;
+    let totalSamples = 0;
+
+    for (let y = 0; y < sh - 2; y += 3) {
+      for (let x = 0; x < width - 2; x += 3) {
+        const idx = (y * width + x) * 4;
+        const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+
+        // YCbCr skin tone check
+        const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+        const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+        if (cr >= 133 && cr <= 173 && cb >= 77 && cb <= 127) {
+          skinCount++;
+        }
+
+        // Local high-frequency texture (clothing stripes/hair)
+        const idxRight = idx + 8;
+        const lum1 = 0.299 * r + 0.587 * g + 0.114 * b;
+        const lum2 = 0.299 * data[idxRight] + 0.587 * data[idxRight + 1] + 0.114 * data[idxRight + 2];
+        edgeSum += Math.abs(lum1 - lum2);
+        totalSamples++;
+      }
     }
 
-    const btn1 = document.getElementById('generateBtn');
-    const btn2 = document.getElementById('uploadBtn');
-    const wrap = document.getElementById('progressWrap');
-    const fill = document.getElementById('barFill');
-    const status = document.getElementById('statusTxt');
+    const skinRatio = skinCount / Math.max(1, totalSamples);
+    const edgeAvg = edgeSum / Math.max(1, totalSamples);
+    return (skinRatio * 350.0) + edgeAvg;
+  }
 
-    btn1.disabled = true; btn2.disabled = true;
-    wrap.style.display = 'block';
-    fill.style.width = '20%';
-    status.innerText = "Fetching lecture from YouTube...";
+  function stitchBestTeacherFreeSlide(group, w, h) {
+    if (group.length === 1) return group[0].dataUrl;
 
-    let prog = 20;
-    const timer = setInterval(() => {
-      if (prog < 88) {
-        prog += 3;
-        fill.style.width = prog + '%';
-        if (prog > 50) status.innerText = "Removing teacher & converting to white-page PDF...";
-      }
-    }, 3000);
+    // Look at second half of slide duration so all handwritten notes are complete
+    const candidates = group.slice(Math.floor(group.length / 2));
+    let bestLeft = candidates[candidates.length - 1];
+    let bestRight = candidates[candidates.length - 1];
+    let minLeftScore = 1e9;
+    let minRightScore = 1e9;
 
-    try {
-      const res = await fetch(`${BACKEND_URL}/generate-pdf`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url })
-      });
-      clearInterval(timer);
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.detail || "YouTube link failed.");
+    candidates.forEach((item, idx) => {
+      const recencyBonus = (idx / Math.max(1, candidates.length)) * 2.5;
+      const lScore = item.leftScore - recencyBonus;
+      const rScore = item.rightScore - recencyBonus;
+
+      if (lScore < minLeftScore) {
+        minLeftScore = lScore;
+        bestLeft = item;
       }
-      fill.style.width = '100%';
-      status.innerText = "PDF Ready! Downloading...";
-      downloadPdfBlob(await res.blob());
-      if (!userData.isPro) {
-        await updateDoc(usageRef, { count: (userData.count || 0) + 1 });
+      if (rScore < minRightScore) {
+        minRightScore = rScore;
+        bestRight = item;
       }
-    } catch (e) {
-      clearInterval(timer);
-      alert("Error: " + e.message);
-    } finally {
-      btn1.disabled = false; btn2.disabled = false;
-      setTimeout(() => { wrap.style.display = 'none'; fill.style.width = '10%'; }, 3000);
+    });
+
+    if (bestLeft === bestRight) return bestLeft.dataUrl;
+
+    // Stitch bestLeft (0 -> mid) and bestRight (mid -> w) with smooth center feather
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = w;
+    outCanvas.height = h;
+    const octx = outCanvas.getContext('2d');
+    const mid = Math.floor(w / 2);
+    const blend = 14;
+
+    octx.drawImage(bestLeft.canvas, 0, 0, mid, h, 0, 0, mid, h);
+    octx.drawImage(bestRight.canvas, mid, 0, w - mid, h, mid, 0, w - mid, h);
+
+    // Soft center blend seam
+    for (let offset = -blend; offset <= blend; offset++) {
+      const alpha = (offset + blend) / (2 * blend);
+      octx.globalAlpha = 1 - alpha;
+      octx.drawImage(bestLeft.canvas, mid + offset, 0, 1, h, mid + offset, 0, 1, h);
+      octx.globalAlpha = alpha;
+      octx.drawImage(bestRight.canvas, mid + offset, 0, 1, h, mid + offset, 0, 1, h);
     }
-  };
+    octx.globalAlpha = 1.0;
 
-  // ULTRA-FAST CLIENT-SIDE FRAME EXTRACTOR (NO HEAVY VIDEO UPLOAD!)
-  window.startFileGeneration = async function() {
+    return outCanvas.toDataURL('image/jpeg', 0.90);
+  }
+
+  window.startStandalonePdfGeneration = async function() {
     const file = document.getElementById('videoFile').files[0];
     if (!file) {
-      alert("Pehle upar tap karke apni video file select karein.");
+      alert("Pehle upar tap karke apni gallery se lecture video select karein.");
       return;
     }
-    if (!userData.isPro && (userData.count || 0) >= 2) {
+    if (!hasAvailableCredits()) {
       goHash('payment');
       return;
     }
 
-    const btn1 = document.getElementById('generateBtn');
-    const btn2 = document.getElementById('uploadBtn');
+    const btn = document.getElementById('generateBtn');
     const wrap = document.getElementById('progressWrap');
     const fill = document.getElementById('barFill');
     const status = document.getElementById('statusTxt');
 
-    btn1.disabled = true; btn2.disabled = true;
+    btn.disabled = true;
     wrap.style.display = 'block';
-    fill.style.width = '10%';
-    status.innerText = "Reading video frames on phone...";
+    fill.style.width = '8%';
+    status.innerText = "Loading video into Smart Stitch Engine...";
 
     try {
       const video = document.createElement('video');
@@ -503,49 +750,94 @@
 
       await new Promise((resolve, reject) => {
         video.onloadedmetadata = resolve;
-        video.onerror = () => reject(new Error("Video format unsupported in browser."));
+        video.onerror = () => reject(new Error("Is video format ko browser play nahi kar pa raha."));
       });
 
       const duration = video.duration;
-      const step = Math.max(2, Math.floor(duration / 200)); // Max ~85 frames for fast processing
-      const canvas = document.createElement('canvas');
-      const scale = Math.min(1, 960 / (video.videoWidth || 960));
-      canvas.width = (video.videoWidth || 960) * scale;
-      canvas.height = (video.videoHeight || 540) * scale;
-      const ctx = canvas.getContext('2d');
+      const vw = video.videoWidth || 1280;
+      const vh = video.videoHeight || 720;
+      const scale = Math.min(1, 1120 / vw);
+      const w = Math.floor(vw * scale);
+      const h = Math.floor(vh * scale);
+      const mid = Math.floor(w / 2);
 
-      const formData = new FormData();
-      let count = 0;
+      // Scan ~180 frames across the lecture
+      const step = Math.max(2, Math.floor(duration / 180));
+      const groups = [];
+      let currGroup = [];
+      let currHdr = null;
 
       for (let t = 1; t < duration; t += step) {
         video.currentTime = t;
         await new Promise(r => { video.onseeked = r; });
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.85));
-        formData.append("files", blob, `f_${count++}.jpg`);
 
-        const pct = Math.min(75, Math.round((t / duration) * 70) + 10);
+        const fCanvas = document.createElement('canvas');
+        fCanvas.width = w;
+        fCanvas.height = h;
+        const fCtx = fCanvas.getContext('2d', { willReadFrequently: true });
+        fCtx.drawImage(video, 0, 0, w, h);
+
+        const hdr = getTopHeaderSignature(fCtx, w, h);
+        const leftScore = computeHalfTeacherScore(fCtx, 0, mid, h);
+        const rightScore = computeHalfTeacherScore(fCtx, mid, w - mid, h);
+        const frameObj = {
+          canvas: fCanvas,
+          dataUrl: fCanvas.toDataURL('image/jpeg', 0.90),
+          hdr,
+          leftScore,
+          rightScore
+        };
+
+        if (!currHdr) {
+          currHdr = hdr;
+          currGroup = [frameObj];
+        } else if (sigDiff(currHdr, hdr) > 13.5) {
+          if (currGroup.length >= 2) groups.push(currGroup);
+          currGroup = [frameObj];
+          currHdr = hdr;
+        } else {
+          currGroup.push(frameObj);
+        }
+
+        const pct = Math.min(82, Math.round((t / duration) * 75) + 8);
         fill.style.width = pct + '%';
-        status.innerText = `Scanning board (${Math.round((t / duration) * 100)}%)...`;
+        status.innerText = `Scanning & Stitching Slides (${Math.round((t / duration) * 100)}%)...`;
       }
 
+      if (currGroup.length >= 2) groups.push(currGroup);
       URL.revokeObjectURL(video.src);
-      fill.style.width = '82%';
-      status.innerText = "Removing teacher & building clean white PDF...";
 
-      const res = await fetch(`${BACKEND_URL}/frames-pdf`, {
-        method: "POST",
-        body: formData
-      });
+      if (groups.length === 0) {
+        throw new Error("Video mein koi clear board slide detect nahi hui.");
+      }
 
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.detail || "PDF generation failed.");
+      fill.style.width = '90%';
+      status.innerText = "Building Coloured HD PDF...";
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+      const savedHdrs = [];
+      let pageCount = 0;
+
+      for (const grp of groups) {
+        const repHdr = grp[Math.floor(grp.length / 2)].hdr;
+        if (savedHdrs.some(prev => sigDiff(prev, repHdr) < 10.5)) continue;
+
+        const cleanImg = stitchBestTeacherFreeSlide(grp, w, h);
+        if (pageCount > 0) pdf.addPage();
+        pdf.addImage(cleanImg, 'JPEG', 5, 5, 287, 192);
+        pdf.setFontSize(9);
+        pdf.setTextColor(120, 120, 120);
+        pdf.text(`Page ${pageCount + 1} • MeetPDF.ai`, 255, 203);
+
+        savedHdrs.push(repHdr);
+        pageCount++;
       }
 
       fill.style.width = '100%';
-      status.innerText = "PDF Ready! Downloading...";
-      downloadPdfBlob(await res.blob());
+      status.innerText = `Done! ${pageCount} Clean Pages Downloaded!`;
+      pdf.save("MeetPDF_Coloured_Notes.pdf");
 
       if (!userData.isPro) {
         await updateDoc(usageRef, { count: (userData.count || 0) + 1 });
@@ -553,11 +845,12 @@
     } catch (e) {
       alert("Error: " + e.message);
     } finally {
-      btn1.disabled = false; btn2.disabled = false;
-      setTimeout(() => { wrap.style.display = 'none'; fill.style.width = '10%'; }, 3000);
+      btn.disabled = false;
+      setTimeout(() => { wrap.style.display = 'none'; fill.style.width = '10%'; }, 3500);
     }
   };
 
+  // Screenshot Compression for Payment Request
   function compressImage(file) {
     return new Promise((resolve) => {
       if (!file) return resolve("");
@@ -578,6 +871,7 @@
     });
   }
 
+  // Submit Payment Request with Selected Plan
   window.submitPaymentRequest = async function() {
     const utr = document.getElementById('utrInput').value.trim();
     if (!/^\d{12}$/.test(utr)) {
@@ -594,6 +888,9 @@
     await addDoc(collection(db, "requests"), {
       deviceId: DEVICE_ID,
       utr: utr,
+      planAmount: chosenPlan.amount,
+      planCredits: chosenPlan.credits,
+      planLabel: chosenPlan.label,
       screenshot: ssBase64,
       status: "pending",
       createdAt: Date.now()
@@ -603,6 +900,7 @@
     document.getElementById('pendingBox').style.display = 'block';
   };
 
+  // Admin Login & Live Requests
   window.verifyAdmin = function() {
     const pass = document.getElementById('adminPassInput').value;
     if (pass === ADMIN_PASSWORD) {
@@ -627,6 +925,9 @@
       snap.forEach((docSnap) => {
         const d = docSnap.data();
         const id = docSnap.id;
+        const pLabel = d.planLabel || "Unlimited Pro";
+        const pCredits = d.planCredits || 999999;
+
         const div = document.createElement('div');
         div.className = 'req-item';
         div.innerHTML = `
@@ -634,10 +935,11 @@
             <span>ID: <b>${d.deviceId}</b></span>
             <span style="color:#fbbf24">${d.status.toUpperCase()}</span>
           </div>
+          <div class="req-plan-pill">Plan: ${pLabel}</div>
           <div class="req-utr">UTR: ${d.utr}</div>
           ${d.screenshot ? `<img src="${d.screenshot}" class="req-thumb" onclick="openPreview('${id}')">` : ''}
           <div class="req-actions">
-            <button class="btn btn-accent" style="margin:0; padding:10px;" onclick="approveReq('${id}', '${d.deviceId}')">Accept ✓</button>
+            <button class="btn btn-accent" style="margin:0; padding:10px;" onclick="approveReq('${id}', '${d.deviceId}', ${pCredits})">Accept ✓</button>
             <button class="btn btn-danger" style="margin:0; padding:10px;" onclick="declineReq('${id}')">Decline ✕</button>
           </div>
         `;
@@ -652,10 +954,20 @@
     goHash('preview');
   };
 
-  window.approveReq = async function(reqId, devId) {
-    await updateDoc(doc(db, "usage", devId), { isPro: true });
+  window.approveReq = async function(reqId, devId, addCredits) {
+    const uRef = doc(db, "usage", devId);
+    const uSnap = await getDoc(uRef);
+    const curData = uSnap.exists() ? uSnap.data() : { count: 0, totalLimit: 2, isPro: false };
+
+    if (addCredits >= 999999) {
+      await updateDoc(uRef, { isPro: true, totalLimit: 999999 });
+    } else {
+      const currentTotal = curData.totalLimit !== undefined ? curData.totalLimit : 2;
+      await updateDoc(uRef, { totalLimit: currentTotal + Number(addCredits) });
+    }
+
     await deleteDoc(doc(db, "requests", reqId));
-    alert("Approved! User unlocked.");
+    alert("Approved! Limits added to user's account.");
   };
 
   window.declineReq = async function(reqId) {
