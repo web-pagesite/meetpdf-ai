@@ -409,7 +409,7 @@
     const dlUrl = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = dlUrl;
-    a.download = "MeetPDF_White_Notes.pdf";
+    a.download = "MeetPDF_Coloured_Notes.pdf";
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -507,7 +507,7 @@
       });
 
       const duration = video.duration;
-      const step = Math.max(2, Math.floor(duration / 220)); // Max ~85 frames for fast processing
+      const step = Math.max(2, Math.floor(duration / 200)); // Max ~85 frames for fast processing
       const canvas = document.createElement('canvas');
       const scale = Math.min(1, 960 / (video.videoWidth || 960));
       canvas.width = (video.videoWidth || 960) * scale;
@@ -521,7 +521,7 @@
         video.currentTime = t;
         await new Promise(r => { video.onseeked = r; });
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.72));
+        const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.85));
         formData.append("files", blob, `f_${count++}.jpg`);
 
         const pct = Math.min(75, Math.round((t / duration) * 70) + 10);
