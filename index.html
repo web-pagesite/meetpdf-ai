@@ -138,8 +138,8 @@
   .progress-wrap { display: none; margin-top: 16px; }
   .bar-bg { height: 9px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
   .bar-fill {
-    height: 100%; width: 15%; background: linear-gradient(90deg, var(--primary), var(--accent));
-    border-radius: 99px; transition: width 0.5s ease;
+    height: 100%; width: 10%; background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 99px; transition: width 0.35s ease;
   }
   .status-txt { font-size: 0.82rem; color: var(--accent); margin-top: 8px; text-align: center; font-weight: 600; }
 
@@ -208,18 +208,16 @@
     </div>
 
     <div class="card">
-      <!-- OPTION 1: YOUTUBE LINK -->
       <label>Option 1: Paste YouTube Lecture Link</label>
       <input type="text" id="ytUrl" placeholder="https://youtu.be/... or youtube.com/watch?v=...">
       <button class="btn btn-primary" id="generateBtn" onclick="startLinkGeneration()">Generate PDF from YouTube Link</button>
 
       <div class="divider"><span>OR</span></div>
 
-      <!-- OPTION 2: VIDEO FILE UPLOAD -->
-      <label>Option 2: Upload Saved Lecture Video (.mp4 / .mkv)</label>
+      <label>Option 2: Select Saved Lecture Video (.mp4 / .mkv)</label>
       <div class="file-drop" onclick="document.getElementById('videoFile').click()">
         <div style="font-size:0.9rem; font-weight:700;">📁 Tap to Select Lecture Video File</div>
-        <div style="font-size:0.75rem; color:var(--muted); margin-top:3px;">Direct offline video se 100% bina error PDF banayein</div>
+        <div style="font-size:0.75rem; color:var(--muted); margin-top:3px;">Fast local scan — bina large file upload ke 15 sec mein PDF</div>
         <div class="file-name" id="selectedFileName"></div>
       </div>
       <input type="file" id="videoFile" accept="video/*" style="display:none" onchange="onFilePicked()">
@@ -227,7 +225,7 @@
 
       <div class="progress-wrap" id="progressWrap">
         <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
-        <div class="status-txt" id="statusTxt">Connecting to MeetPDF Engine...</div>
+        <div class="status-txt" id="statusTxt">Starting...</div>
       </div>
     </div>
   </section>
@@ -407,59 +405,14 @@
     document.getElementById('selectedFileName').innerText = file ? `Selected: ${file.name}` : "";
   };
 
-  async function processRequest(fetchPromise, startMsg) {
-    const btn1 = document.getElementById('generateBtn');
-    const btn2 = document.getElementById('uploadBtn');
-    const wrap = document.getElementById('progressWrap');
-    const fill = document.getElementById('barFill');
-    const status = document.getElementById('statusTxt');
-
-    btn1.disabled = true;
-    btn2.disabled = true;
-    wrap.style.display = 'block';
-    fill.style.width = '20%';
-    status.innerText = startMsg;
-
-    let fakeProg = 20;
-    const timer = setInterval(() => {
-      if (fakeProg < 88) {
-        fakeProg += 3;
-        fill.style.width = fakeProg + '%';
-        if (fakeProg > 50) status.innerText = "Removing teacher & converting to white-page PDF...";
-      }
-    }, 3000);
-
-    try {
-      const res = await fetchPromise;
-      clearInterval(timer);
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.detail || "Failed to process video.");
-      }
-
-      fill.style.width = '100%';
-      status.innerText = "PDF Ready! Downloading...";
-
-      const blob = await res.blob();
-      const dlUrl = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = dlUrl;
-      a.download = "MeetPDF_White_Notes.pdf";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-
-      if (!userData.isPro) {
-        await updateDoc(usageRef, { count: (userData.count || 0) + 1 });
-      }
-    } catch (e) {
-      clearInterval(timer);
-      alert("Error: " + e.message);
-    } finally {
-      btn1.disabled = false;
-      btn2.disabled = false;
-      setTimeout(() => { wrap.style.display = 'none'; fill.style.width = '15%'; }, 3000);
-    }
+  function downloadPdfBlob(blob) {
+    const dlUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = dlUrl;
+    a.download = "MeetPDF_White_Notes.pdf";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
   }
 
   window.startLinkGeneration = async function() {
@@ -472,14 +425,54 @@
       goHash('payment');
       return;
     }
-    const req = fetch(`${BACKEND_URL}/generate-pdf`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url })
-    });
-    await processRequest(req, "Fetching lecture from YouTube...");
+
+    const btn1 = document.getElementById('generateBtn');
+    const btn2 = document.getElementById('uploadBtn');
+    const wrap = document.getElementById('progressWrap');
+    const fill = document.getElementById('barFill');
+    const status = document.getElementById('statusTxt');
+
+    btn1.disabled = true; btn2.disabled = true;
+    wrap.style.display = 'block';
+    fill.style.width = '20%';
+    status.innerText = "Fetching lecture from YouTube...";
+
+    let prog = 20;
+    const timer = setInterval(() => {
+      if (prog < 88) {
+        prog += 3;
+        fill.style.width = prog + '%';
+        if (prog > 50) status.innerText = "Removing teacher & converting to white-page PDF...";
+      }
+    }, 3000);
+
+    try {
+      const res = await fetch(`${BACKEND_URL}/generate-pdf`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url })
+      });
+      clearInterval(timer);
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.detail || "YouTube link failed.");
+      }
+      fill.style.width = '100%';
+      status.innerText = "PDF Ready! Downloading...";
+      downloadPdfBlob(await res.blob());
+      if (!userData.isPro) {
+        await updateDoc(usageRef, { count: (userData.count || 0) + 1 });
+      }
+    } catch (e) {
+      clearInterval(timer);
+      alert("Error: " + e.message);
+    } finally {
+      btn1.disabled = false; btn2.disabled = false;
+      setTimeout(() => { wrap.style.display = 'none'; fill.style.width = '10%'; }, 3000);
+    }
   };
 
+  // ULTRA-FAST CLIENT-SIDE FRAME EXTRACTOR (NO HEAVY VIDEO UPLOAD!)
   window.startFileGeneration = async function() {
     const file = document.getElementById('videoFile').files[0];
     if (!file) {
@@ -490,13 +483,79 @@
       goHash('payment');
       return;
     }
-    const formData = new FormData();
-    formData.append("file", file);
-    const req = fetch(`${BACKEND_URL}/upload-pdf`, {
-      method: "POST",
-      body: formData
-    });
-    await processRequest(req, "Uploading video & scanning board slides...");
+
+    const btn1 = document.getElementById('generateBtn');
+    const btn2 = document.getElementById('uploadBtn');
+    const wrap = document.getElementById('progressWrap');
+    const fill = document.getElementById('barFill');
+    const status = document.getElementById('statusTxt');
+
+    btn1.disabled = true; btn2.disabled = true;
+    wrap.style.display = 'block';
+    fill.style.width = '10%';
+    status.innerText = "Reading video frames on phone...";
+
+    try {
+      const video = document.createElement('video');
+      video.muted = true;
+      video.playsInline = true;
+      video.src = URL.createObjectURL(file);
+
+      await new Promise((resolve, reject) => {
+        video.onloadedmetadata = resolve;
+        video.onerror = () => reject(new Error("Video format unsupported in browser."));
+      });
+
+      const duration = video.duration;
+      const step = Math.max(4, Math.floor(duration / 85)); // Max ~85 frames for fast processing
+      const canvas = document.createElement('canvas');
+      const scale = Math.min(1, 960 / (video.videoWidth || 960));
+      canvas.width = (video.videoWidth || 960) * scale;
+      canvas.height = (video.videoHeight || 540) * scale;
+      const ctx = canvas.getContext('2d');
+
+      const formData = new FormData();
+      let count = 0;
+
+      for (let t = 1; t < duration; t += step) {
+        video.currentTime = t;
+        await new Promise(r => { video.onseeked = r; });
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.72));
+        formData.append("files", blob, `f_${count++}.jpg`);
+
+        const pct = Math.min(75, Math.round((t / duration) * 70) + 10);
+        fill.style.width = pct + '%';
+        status.innerText = `Scanning board (${Math.round((t / duration) * 100)}%)...`;
+      }
+
+      URL.revokeObjectURL(video.src);
+      fill.style.width = '82%';
+      status.innerText = "Removing teacher & building clean white PDF...";
+
+      const res = await fetch(`${BACKEND_URL}/frames-pdf`, {
+        method: "POST",
+        body: formData
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.detail || "PDF generation failed.");
+      }
+
+      fill.style.width = '100%';
+      status.innerText = "PDF Ready! Downloading...";
+      downloadPdfBlob(await res.blob());
+
+      if (!userData.isPro) {
+        await updateDoc(usageRef, { count: (userData.count || 0) + 1 });
+      }
+    } catch (e) {
+      alert("Error: " + e.message);
+    } finally {
+      btn1.disabled = false; btn2.disabled = false;
+      setTimeout(() => { wrap.style.display = 'none'; fill.style.width = '10%'; }, 3000);
+    }
   };
 
   function compressImage(file) {
