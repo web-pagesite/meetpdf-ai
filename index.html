@@ -507,7 +507,7 @@
       });
 
       const duration = video.duration;
-      const step = Math.max(4, Math.floor(duration / 85)); // Max ~85 frames for fast processing
+      const step = Math.max(2, Math.floor(duration / 220)); // Max ~85 frames for fast processing
       const canvas = document.createElement('canvas');
       const scale = Math.min(1, 960 / (video.videoWidth || 960));
       canvas.width = (video.videoWidth || 960) * scale;
